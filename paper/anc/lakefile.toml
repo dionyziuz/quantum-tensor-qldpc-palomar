@@ -1,4 +1,4 @@
-name = "quantum-tensor-qldpc"
+name = "quantum_tensor_qldpc"
 version = "0.1.0"
 defaultTargets = ["Solution"]
 

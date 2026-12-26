@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "quantum-tensor-qldpc",
+ "name": "quantum_tensor_qldpc",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }
