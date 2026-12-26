@@ -1,0 +1,48 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QTEQLDPC.css_algebra_and_logical_dim_symmetry",
+    "QTEQLDPC.hgp_qldpc_ldpc_and_kunneth_dim",
+    "QTEQLDPC.bivariate_bicycle_and_hgp_benchmarks",
+    "QTEQLDPC.css_erasure_recovery_and_cleaning_lemma",
+    "QTEQLDPC.css_stage4_isometry_and_stage1_tanner_bridge"
+  ],
+  "definition_names": [
+    "QTEQLDPC.tnCutEdges",
+    "QTEQLDPC.rtCutBond",
+    "QTEQLDPC.homologousCuts",
+    "QTEQLDPC.rtMinCutArea",
+    "QTEQLDPC.IsDensityMatrix",
+    "QTEQLDPC.IsIsometry",
+    "QTEQLDPC.hammingWeight",
+    "QTEQLDPC.maxRowWeight",
+    "QTEQLDPC.maxColWeight",
+    "QTEQLDPC.binRank",
+    "QTEQLDPC.binKer",
+    "QTEQLDPC.binRowSpace",
+    "QTEQLDPC.classicalDim",
+    "QTEQLDPC.IsLDPC",
+    "QTEQLDPC.cssLogicalDimZ",
+    "QTEQLDPC.cssLogicalDimX",
+    "QTEQLDPC.HasZDistanceAtLeast",
+    "QTEQLDPC.binKron",
+    "QTEQLDPC.binHoriz",
+    "QTEQLDPC.hgpHX",
+    "QTEQLDPC.hgpHZ",
+    "QTEQLDPC.bbHX",
+    "QTEQLDPC.bbHZ",
+    "QTEQLDPC.rep3H",
+    "QTEQLDPC.hamming7H",
+    "QTEQLDPC.binSupport",
+    "QTEQLDPC.boundaryXChecks",
+    "QTEQLDPC.cssEncodeIsometry",
+    "QTEQLDPC.cssTannerNet"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

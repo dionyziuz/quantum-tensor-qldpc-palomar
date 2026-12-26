@@ -1,0 +1,365 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks and Stage IV Isometric Density-Matrix Encodings"
+  description: >-
+    A self-contained Lean 4 and Mathlib formalization of 5 public theorems under namespace QTEQLDPC
+    unifying finite-dimensional binary CSS codes (H_X * H_Z^T = 0 over ZMod 2), Tillich-Zemor
+    Hypergraph-Product (HGP) qLDPC codes, general commuting-matrix two-block (generalized /
+    Bivariate-Bicycle) CSS architectures, exact CSS erasure recovery and the Bravyi-Terhal CSS
+    Cleaning Lemma, and a formal structural interface to Stage IV isometric density-matrix
+    encodings (IsIsometry, IsDensityMatrix) and Stage I 4-boundary tensor-network min-cut
+    geometry (TensorNetwork, homologousCuts, tnCutEdges, rtMinCutArea). Built directly on Mathlib
+    linear algebra over ZMod 2 and complex matrices with zero custom axioms, zero external Lean
+    dependencies beyond Mathlib, and zero linter suppressions under -DwarningAsError=true:
+    (Theorem 3.1) For any finite CSSCode n mx mz: binRowSpace C.HX <= binKer C.HZ,
+    binRowSpace C.HZ <= binKer C.HX, binRank C.HX + binRank C.HZ <= Fintype.card n,
+    cssLogicalDimZ C = Fintype.card n - binRank C.HX - binRank C.HZ, and
+    cssLogicalDimX C = cssLogicalDimZ C.
+    (Theorem 3.2) For any finite binary matrices H1 : Matrix m1 n1 (ZMod 2) and
+    H2 : Matrix m2 n2 (ZMod 2): hgpHX H1 H2 * (hgpHZ H1 H2)^T = 0, bounded-weight LDPC preservation
+    (for all r1 c1 r2 c2 : Nat with maxRowWeight H1 <= r1, maxColWeight H1 <= c1,
+    maxRowWeight H2 <= r2, maxColWeight H2 <= c2,
+    IsLDPC C (max (r2 + c1) (r1 + c2)) (max (c2 + r1) (c1 + r2))), and the exact Kunneth logical
+    dimension formula cssLogicalDimZ C = classicalDim H1 * classicalDim H2 +
+    classicalDim H1^T * classicalDim H2^T.
+    (Theorem 3.3) (1) General commuting-matrix two-block (Bivariate-Bicycle) CSS construction:
+    for any finite commuting binary matrices A * B = B * A on N, bbHX A B = [A | B] and
+    bbHZ A B = [B^T | A^T] satisfy exact CSS orthogonality and for all wA wB : Nat with
+    maxRowWeight/maxColWeight of A <= wA and of B <= wB, IsLDPC C (wA + wB) (wA + wB);
+    (2) certified concrete HGP(rep3H, rep3H) benchmark: [[13, 1]] code with IsLDPC C3 4 4
+    (exact per-type check/qubit weights (4, 2)) and cssLogicalDimZ C3 = 1;
+    (3) certified concrete HGP(hamming7H, hamming7H) benchmark: [[58, 16]] code with IsLDPC C7 8 8
+    (exact per-type weights (7, 4)) and cssLogicalDimZ C7 = 16.
+    (Theorem 3.4) For any finite CSSCode n mx mz: (1) exact CSS erasure recovery: if
+    HasZDistanceAtLeast C d and E.card < d, then any e1, e2 supported in E with identical HZ-syndrome
+    satisfy e1 - e2 in binRowSpace C.HX; (2) Bravyi-Terhal CSS Cleaning Lemma: for any A : Finset n
+    supporting no nontrivial Z-logical operator (forall v in binKer C.HZ, binSupport v <= A ->
+    v in binRowSpace C.HX), every u in binKer C.HX admits s in binRowSpace C.HZ such that u + s
+    vanishes on A.
+    (Theorem 3.5) (1) Stage IV bridge: for any finite CSSCode n mx mz and family L : k_idx -> (n -> ZMod 2)
+    linearly independent modulo binRowSpace C.HX, cssEncodeIsometry C L satisfies IsIsometry and
+    maps every logical IsDensityMatrix rho to a physical IsDensityMatrix (V * rho * V^H);
+    (2) Stage I bridge: for any 4-qubit CSSCode (Fin 4) mx mz and boundary region A : Finset (Fin 4),
+    (cssTannerNet C).bdry is injective and there exists C_A in homologousCuts (cssTannerNet C) A
+    with rtMinCutArea (cssTannerNet C) A <= (tnCutEdges (cssTannerNet C) C_A).card and every cut
+    edge incident check in boundaryXChecks C A.
+    Asymptotic minimum-distance lower bounds (Omega(sqrt(n)) or Omega(n)), fault-tolerant decoding
+    algorithms, and infinite-dimensional operator algebras remain outside the scope of this work.
+  authors:
+    - "Edwin Jongsma"
+  license: "MIT"
+  responsible_maintainers:
+    - "Edwin Jongsma"
+
+classification:
+  arxiv: ["quant-ph", "cs.IT", "math.CO", "cs.LO"]
+  msc2020: ["81P70", "81P73", "94B05", "68V20"]
+
+sources:
+  - title: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks and Stage IV Isometric Density-Matrix Encodings in Lean 4"
+    authors:
+      - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/quantum-tensor-qldpc-palomar"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      Standalone Lean 4 + Mathlib formalization and companion manuscript (paper/main.tex) proving
+      5 headline theorems under namespace QTEQLDPC.
+      Formalized foundational baselines from prior quantum coding theory and holographic QEC
+      literature: Theorems 3.1-3.4 formalize finite-dimensional CSS algebra and logical dimension
+      symmetry (Calderbank-Shor 1996, Steane 1996), Tillich-Zemor Hypergraph-Product CSS
+      orthogonality, LDPC degree bounds, and Kunneth logical dimension (Tillich-Zemor 2014),
+      commuting-matrix generalized / Bivariate-Bicycle CSS orthogonality and LDPC degree bounds
+      (Kovalev-Pryadko 2013; Bravyi et al. 2024), exact CSS erasure recovery
+      (Grassl-Beth-Pellizzari 1997), and the Bravyi-Terhal CSS Cleaning Lemma (Bravyi-Terhal 2009).
+      Program-specific formal synthesis (Theorem 3.5 and certified concrete benchmarks in Theorem
+      3.3(2)-(3)): unified Lean 4 + Mathlib kernel verification connecting binary CSS coset-superposition
+      encoding isometries directly to Stage IV density-matrix predicates (IsIsometry, IsDensityMatrix)
+      and mapping 4-qubit CSS X-check Tanner graphs directly to verbatim Stage I tensor-network
+      min-cut definitions (TensorNetwork, homologousCuts, tnCutEdges, rtMinCutArea), together with
+      kernel-checked [[13,1]] and [[58,16]] HGP benchmarks. Companion Section 4 numerical benchmarks
+      (GF(2) rank and encoding-rate comparison across HGP surface codes and Bivariate-Bicycle codes)
+      are explicitly separated from the Lean-checked theorems.
+      Wider literature priority beyond the cited references is unknown and not claimed.
+  - title: "Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds"
+    authors:
+      - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Stage I companion formalization (PALOMAR-2026-12-22-000047, commit
+      de163f2593325ae6d62fc316086f943b9d69679f) introducing 5 verbatim Stage I tensor-network
+      declarations (TensorNetwork, tnCutEdges, rtCutBond, homologousCuts, rtMinCutArea) carried
+      forward verbatim in Theorem 3.5(2).
+  - title: "Contracted Holographic Tensor Networks, Exact Harlow Quantum Error Correction, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem in Lean 4"
+    authors:
+      - "Edwin Jongsma"
+    type: "other"
+    relationship: "background"
+    note: >-
+      Companion Stage IV formalization (quantum-tensor-qec-palomar, local companion stage)
+      introducing the verbatim finite-dimensional quantum information predicates IsDensityMatrix
+      and IsIsometry carried forward in Theorem 3.5(1).
+  - title: "Good quantum error-correcting codes exist"
+    authors:
+      - "A. R. Calderbank"
+      - "Peter W. Shor"
+    id: "https://doi.org/10.1103/PhysRevA.54.1098"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces the CSS (Calderbank-Shor-Steane) construction over F_2 formalized in Theorem 3.1
+      and the CSS coset-superposition encoding formalized in Theorem 3.5(1).
+  - title: "Multiple-particle interference and quantum error correction"
+    authors:
+      - "Andrew Steane"
+    id: "https://doi.org/10.1098/rspa.1996.0136"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Co-introduces CSS quantum error-correcting codes and binary parity-check orthogonality
+      formalized in Theorem 3.1 and Theorem 3.5(1).
+  - title: "Quantum LDPC Codes With Positive Rate and Minimum Distance Proportional to the Square Root of the Blocklength"
+    authors:
+      - "Jean-Pierre Tillich"
+      - "Gilles Zemor"
+    id: "https://doi.org/10.1109/TIT.2013.2292061"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces the Hypergraph Product (HGP) qLDPC construction, LDPC degree preservation, and
+      Kunneth logical dimension formula formalized in Theorem 3.2 and instantiated in Theorem 3.3(2)-(3).
+  - title: "A no-go theorem for a two-dimensional self-correcting quantum memory based on stabilizer codes"
+    authors:
+      - "Sergey Bravyi"
+      - "Barbara Terhal"
+    id: "https://doi.org/10.1088/1367-2630/11/4/043029"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes the Cleaning Lemma for stabilizer/CSS codes formalized in Theorem 3.4(2).
+  - title: "High-threshold and low-overhead fault-tolerant quantum memory"
+    authors:
+      - "Sergey Bravyi"
+      - "Andrew W. Cross"
+      - "Jay M. Gambetta"
+      - "Dmitri Maslov"
+      - "Patrick Rall"
+      - "Theodore J. Yoder"
+    id: "https://doi.org/10.1038/s41586-024-07107-7"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces the Bivariate-Bicycle (BB) Gross-code architecture [A | B] / [B^T | A^T] from
+      commuting binary matrices formalized in general form in Theorem 3.3(1) and evaluated numerically
+      in Section 4.
+  - title: "Quantum Kronecker sum-product low-density parity-check codes with finite rate"
+    authors:
+      - "Alexey A. Kovalev"
+      - "Leonid P. Pryadko"
+    id: "https://doi.org/10.1103/PhysRevA.88.012311"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces the commuting-matrix generalized bicycle CSS construction [A | B] / [B^T | A^T]
+      formalized in general form in Theorem 3.3(1).
+  - title: "Codes for the quantum erasure channel"
+    authors:
+      - "M. Grassl"
+      - "Th. Beth"
+      - "T. Pellizzari"
+    id: "https://doi.org/10.1103/PhysRevA.56.33"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes exact quantum erasure-channel recovery below code distance formalized for
+      binary CSS codes in Theorem 3.4(1).
+  - title: "The Ryu-Takayanagi Formula from Quantum Error Correction"
+    authors:
+      - "Daniel Harlow"
+    id: "https://arxiv.org/abs/1607.03901"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Holographic quantum error correction context motivating the isometric density-matrix encoding
+      bridge of Theorem 3.5(1).
+  - title: "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence"
+    authors:
+      - "Fernando Pastawski"
+      - "Beni Yoshida"
+      - "Daniel Harlow"
+      - "John Preskill"
+    id: "https://arxiv.org/abs/1503.06237"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Holographic tensor-network QEC context motivating the Stage I Tanner-graph min-cut bridge of
+      Theorem 3.5(2).
+
+related_formalizations:
+  - id: "PALOMAR-2026-12-22-000047"
+    url: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
+    commit: "de163f2593325ae6d62fc316086f943b9d69679f"
+    license: "MIT"
+    relationship: "adapts"
+    note: >-
+      Carries forward 5 verbatim Stage I tensor-network declarations (TensorNetwork, tnCutEdges,
+      rtCutBond, homologousCuts, rtMinCutArea) used in Theorem 3.5(2).
+
+toolchain:
+  prover: "lean4"
+  version: "v4.35.0-rc2"
+  dependencies:
+    - name: "mathlib"
+      version: "v4.35.0-rc2"
+      rev: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+
+status:
+  completion: "complete"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  scope: >-
+    All 5 public theorems in comparator.json (Theorems 3.1-3.5) are completely proved in
+    Solution.lean with 0 sorry (5 deliberate theorem-body sorry placeholders in Challenge.lean,
+    0 sorry in definitions), 0 errors, 0 warnings under -DwarningAsError=true with zero linter
+    suppressions, and only Lean's three standard core axioms [propext, Quot.sound, Classical.choice].
+    Companion Section 4 numerical benchmarks (GF(2) rank and encoding-rate comparison across HGP
+    surface codes and Bivariate-Bicycle codes) are clearly separated from the Lean-checked theorems.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "large language models via human-in-the-loop Lean 4 proving harness"
+      framework: "proof_harness (https://github.com/dionyziuz/proof_harness)"
+      tool_setup: >-
+        Exploratory proof synthesis carried out with the author's human-in-the-loop Lean 4
+        proving harness against leanprover/lean4:v4.35.0-rc2 and Mathlib.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local workstation and API inference"
+      prompting_notes: >-
+        Multi-stage human-guided theorem-proving loop with Python GF(2) cross-checks, BFS
+        dependency pruning (145 declarations), and zero-warning compilation under
+        -DwarningAsError=true with zero linter suppressions.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Human problem formulation, mathematical audit of all 5 theorem statements, 29 definitions,
+        and 2 structures, scope boundary specification, literature attribution, and standalone
+        Challenge/Solution packaging.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "0"
+        hardware: "local workstation"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    All 5 public theorems in Solution.lean were machine-checked by the Lean 4 kernel
+    (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true with zero
+    linter suppressions, standard axioms only).
+
+fidelity:
+  divergences: >-
+    All 5 theorems are formulated directly in Mathlib using finite binary matrices over ZMod 2
+    (Matrix m n (ZMod 2)), finite-dimensional complex matrices (Matrix n n Complex), and finite
+    4-boundary tensor networks (TensorNetwork). In Theorem 3.3(2)-(3), IsLDPC C3 4 4 and
+    IsLDPC C7 8 8 certify the general HGP degree upper bounds (the exact per-type maximum check/qubit
+    degrees are (4, 2) for HGP(rep3H, rep3H) and (7, 4) for HGP(hamming7H, hamming7H)). In
+    Theorem 3.4, HasZDistanceAtLeast and cssLogicalDimZ are named after the C.HZ parity-check
+    kernel binKer C.HZ / binRowSpace C.HX (whereas under the Theorem 3.5(1) convention where
+    binRowSpace C.HX is the X-stabilizer group, H_Z checks detect X-errors; all Lean theorems hold
+    identically by HX <-> HZ symmetry over ZMod 2). In Theorem 3.5(1), cssEncodeIsometry C L
+    requires only linear independence of L modulo binRowSpace C.HX (without requiring L i in
+    binKer C.HZ or k_idx <= cssLogicalDimZ C, which are additionally needed for the encoded image
+    to lie in the +1 eigenspace of Z-stabilizers). In Theorem 3.5(2), cssTannerNet C models the
+    combinatorial 4-qubit (Fin 4) X-check Tanner incidence graph with bond dimension 2 and dummy
+    constant vertex tensor 1, providing a valid homologous cut upper bound (not always minimal)
+    rather than a nontrivial contracted quantum state. Asymptotic minimum-distance bounds, decoding
+    algorithms, and infinite-dimensional operator algebras remain outside the scope of this work.
+
+alignment:
+  namespace: "QTEQLDPC"
+  statements:
+    - source: "Theorem 3.1"
+      lean: "QTEQLDPC.css_algebra_and_logical_dim_symmetry"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        For any finite types n, mx, mz and any CSSCode n mx mz (C.HX * C.HZ^T = 0 over ZMod 2):
+        binRowSpace C.HX <= binKer C.HZ, binRowSpace C.HZ <= binKer C.HX,
+        binRank C.HX + binRank C.HZ <= Fintype.card n,
+        cssLogicalDimZ C = Fintype.card n - binRank C.HX - binRank C.HZ, and
+        cssLogicalDimX C = cssLogicalDimZ C.
+    - source: "Theorem 3.2"
+      lean: "QTEQLDPC.hgp_qldpc_ldpc_and_kunneth_dim"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        For any finite binary matrices H1 : Matrix m1 n1 (ZMod 2) and H2 : Matrix m2 n2 (ZMod 2):
+        hgpHX H1 H2 * (hgpHZ H1 H2)^T = 0; for all r1, c1, r2, c2 : Nat with maxRowWeight H1 <= r1,
+        maxColWeight H1 <= c1, maxRowWeight H2 <= r2, maxColWeight H2 <= c2, the HGP CSS code C
+        satisfies IsLDPC C (max (r2 + c1) (r1 + c2)) (max (c2 + r1) (c1 + r2)); and exact Kunneth
+        logical dimension cssLogicalDimZ C = classicalDim H1 * classicalDim H2 +
+        classicalDim H1^T * classicalDim H2^T.
+    - source: "Theorem 3.3"
+      lean: "QTEQLDPC.bivariate_bicycle_and_hgp_benchmarks"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        (1) For any finite type N and commuting binary matrices A, B : Matrix N N (ZMod 2) with
+        A * B = B * A: bbHX A B * (bbHZ A B)^T = 0, and for all wA, wB : Nat with
+        maxRowWeight A <= wA, maxRowWeight B <= wB, maxColWeight A <= wA, maxColWeight B <= wB,
+        IsLDPC C (wA + wB) (wA + wB).
+        (2) Concrete HGP(rep3H, rep3H) surface-code benchmark: exact CSS orthogonality, 13 physical
+        qubits, IsLDPC C3 4 4 (upper bound; exact weights (4, 2)), and cssLogicalDimZ C3 = 1.
+        (3) Concrete HGP(hamming7H, hamming7H) Hamming-product benchmark: exact CSS orthogonality,
+        58 physical qubits, IsLDPC C7 8 8 (upper bound; exact weights (7, 4)), and
+        cssLogicalDimZ C7 = 16.
+    - source: "Theorem 3.4"
+      lean: "QTEQLDPC.css_erasure_recovery_and_cleaning_lemma"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        For any finite CSSCode n mx mz:
+        (1) Exact CSS erasure recovery: for all d : Nat and E : Finset n with HasZDistanceAtLeast C d
+        and E.card < d, any e1, e2 : n -> ZMod 2 with binSupport e1 <= E, binSupport e2 <= E, and
+        C.HZ.mulVec e1 = C.HZ.mulVec e2 satisfy e1 - e2 in binRowSpace C.HX.
+        (2) Bravyi-Terhal CSS Cleaning Lemma: for any A : Finset n supporting no nontrivial Z-logical
+        operator (forall v in binKer C.HZ, binSupport v <= A -> v in binRowSpace C.HX), every
+        u in binKer C.HX admits s in binRowSpace C.HZ such that forall j in A, (u + s) j = 0.
+    - source: "Theorem 3.5"
+      lean: "QTEQLDPC.css_stage4_isometry_and_stage1_tanner_bridge"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        (1) Stage IV bridge: for any finite CSSCode n mx mz, finite k_idx, and family
+        L : k_idx -> (n -> ZMod 2) linearly independent modulo binRowSpace C.HX (forall l,
+        sum i, l i * L i in binRowSpace C.HX -> l = 0), IsIsometry (cssEncodeIsometry C L) and
+        for every logical density matrix rho (IsDensityMatrix rho),
+        IsDensityMatrix (cssEncodeIsometry C L * rho * (cssEncodeIsometry C L)^H).
+        (2) Stage I bridge: for any 4-qubit CSSCode (Fin 4) mx mz and boundary region A : Finset (Fin 4),
+        Function.Injective (cssTannerNet C).bdry and there exists C_A in homologousCuts (cssTannerNet C) A
+        with rtMinCutArea (cssTannerNet C) A <= (tnCutEdges (cssTannerNet C) C_A).card and every cut
+        edge e in tnCutEdges (cssTannerNet C) C_A satisfying e.1.2 in boundaryXChecks C A.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Self-assessed provenance: (a) author manual audit of Challenge.lean (all 5 public theorem
+    statements, 29 definitions, 2 structures, and types; 5 deliberate theorem-body sorry placeholders,
+    0 sorry in definitions); (b) Lean 4 kernel audit of Solution.lean (0 sorry,
+    -DwarningAsError=true with zero linter suppressions, BFS-pruned 145 declarations, standard
+    axioms [propext, Classical.choice, Quot.sound] only); and (c) local automated LLM-assisted
+    science_checker verification passes on metadata, Lean packaging, and companion manuscript.
+    Informal proof outlines, literature comparisons, and Section 4 numerical benchmarks were
+    author-reviewed outside the Lean kernel. No independent human peer refereeing has occurred.
