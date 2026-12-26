@@ -301,9 +301,12 @@ The Lean~4 repository is archived on GitHub at
 \begin{center}
   \url{https://github.com/dionyziuz/quantum-tensor-qldpc-palomar}
 \end{center}
-and pinned to \texttt{leanprover/lean4:v4.35.0-rc2} (a release candidate) and Mathlib commit \texttt{065356127b1dc0016f66\allowbreak b7283ce0ce2c4055aa55}; verification uses \texttt{lake build} or \texttt{lake env lean} against the pinned Mathlib dependency. The standalone proof file \texttt{Solution.lean} (145 BFS-pruned declarations) compiles cleanly under \texttt{-DwarningAsError=true} with zero errors, zero warnings, zero \texttt{sorry}, and zero linter suppressions, whereas \texttt{Challenge.lean} contains five deliberate theorem-body \texttt{sorry} placeholders and zero in definitions. Axiom auditing (\texttt{\#print axioms}) confirms that all five theorems in Table~\ref{tab:traceability} depend strictly on \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+and pinned to \texttt{leanprover/lean4:v4.35.0-rc2} (a release candidate) with Mathlib revision \texttt{065356127b\allowbreak 1dc0016f66\allowbreak b7283ce0ce\allowbreak 2c4055aa55}. Verification uses \texttt{lake build} or \texttt{lake env lean} against the pinned Mathlib dependency. The standalone proof file \texttt{Solution.lean} (145 BFS-pruned declarations) compiles cleanly under \texttt{-DwarningAsError=true} with zero errors, zero warnings, zero \texttt{sorry}, and zero linter suppressions, whereas \texttt{Challenge.lean} contains five deliberate theorem-body \texttt{sorry} placeholders and zero in definitions. Axiom auditing (\texttt{\#print axioms}) confirms that all five theorems in Table~\ref{tab:traceability} depend strictly on \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
 
-In the arXiv ancillary directory \texttt{anc/}, \texttt{QTEQLDPCCore.lean} is byte-identical to \texttt{Solution.lean}, accompanied by \texttt{Solution.lean}, \texttt{Challenge.lean}, \texttt{LICENSE}, and the pinned manifests (\texttt{lean-toolchain}, \texttt{lakefile.toml} targeting \texttt{Solution}, and \texttt{lake-manifest.json}); the repository root provides the single Palomar \texttt{comparator.json} (which omits the \texttt{structure} types \texttt{TensorNetwork} and \texttt{CSSCode} from \texttt{definition\_names} per Palomar comparator rules). Exploratory Lean proof synthesis and BFS dependency pruning were assisted by large language models within the author's human-in-the-loop proving harness, with all theorem statements verified by the Lean~4 kernel and all informal proof outlines, literature comparisons, and Section~\ref{sec:numerics} numerical benchmarks author-reviewed separately outside Lean.
+\begin{itemize}
+  \item \textbf{Ancillary bundle (\texttt{anc/}):} contains \texttt{Solution.lean}, \texttt{QTEQLDPCCore.lean} (byte-identical to \texttt{Solution.lean}), \texttt{Challenge.lean}, \texttt{LICENSE}, and the pinned files \texttt{lean-toolchain}, \texttt{lakefile.toml} (targeting \texttt{Solution}), and \texttt{lake-manifest.json}.
+  \item \textbf{Palomar comparator \& disclosure:} the repository root supplies the single Palomar \texttt{comparator.json} (omitting the \texttt{structure} types \texttt{TensorNetwork} and \texttt{CSSCode} from \texttt{definition\_names} per Palomar comparator rules). Exploratory Lean proof synthesis and BFS dependency pruning were assisted by large language models within the author's human-in-the-loop proving harness, with all theorem statements verified by the Lean~4 kernel and all informal proof outlines, literature comparisons, and Section~\ref{sec:numerics} numerical benchmarks author-reviewed separately outside Lean.
+\end{itemize}
 
 \begin{thebibliography}{15}
 
@@ -381,7 +384,8 @@ Palomar Registry entry \texttt{PALOMAR-2026-12-22-000047} (2026),
 \bibitem{Jongsma2026StageIV}
 E.~Jongsma,
 \emph{Contracted Holographic Tensor Networks, Exact Harlow Quantum Error Correction, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem in Lean~4},
-Unpublished local companion Stage~IV Lean~4 formalization (\texttt{quantum-tensor-qec-palomar}, 2026).
+Companion Stage~IV Lean~4 formalization (2026),
+\url{https://github.com/dionyziuz/quantum-tensor-qec-palomar}.
 
 \end{thebibliography}
 

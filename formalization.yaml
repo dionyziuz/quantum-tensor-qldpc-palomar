@@ -97,12 +97,14 @@ sources:
   - title: "Contracted Holographic Tensor Networks, Exact Harlow Quantum Error Correction, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem in Lean 4"
     authors:
       - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/quantum-tensor-qec-palomar"
     type: "other"
     relationship: "background"
     note: >-
-      Companion Stage IV formalization (quantum-tensor-qec-palomar, local companion stage)
-      introducing the verbatim finite-dimensional quantum information predicates IsDensityMatrix
-      and IsIsometry carried forward in Theorem 3.5(1).
+      Companion Stage IV formalization (quantum-tensor-qec-palomar, commit
+      988866ef45f854968242ed8017cc3c8a6e3a1ca4) introducing the verbatim finite-dimensional
+      quantum information predicates IsDensityMatrix and IsIsometry carried forward in
+      Theorem 3.5(1).
   - title: "Good quantum error-correcting codes exist"
     authors:
       - "A. R. Calderbank"
