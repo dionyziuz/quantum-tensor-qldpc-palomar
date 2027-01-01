@@ -16,7 +16,7 @@
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
   urlcolor=blue!60!black,
-  pdftitle={Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks and Stage IV Isometric Density-Matrix Encodings in Lean 4},
+  pdftitle={Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with Code-Space Isometric Encoding, Stabilizer Invariance, and the Quantum Knill-Laflamme Conditions in Lean 4},
   pdfauthor={Edwin Jongsma}
 }
 
@@ -24,30 +24,31 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage~I Tensor Networks and Stage~IV Isometric Density-Matrix Encodings in Lean~4}
+\title{Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with Code-Space Isometric Encoding, Stabilizer Invariance, and the Quantum Knill--Laflamme Conditions in Lean~4}
 \author{Edwin Jongsma}
-\date{December 26, 2026}
+\date{January 1, 2027}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a self-contained Lean 4 and Mathlib formalization (five public theorems, zero custom axioms, zero sorry placeholders and zero linter suppressions in Solution.lean under -DwarningAsError=true, with five deliberate theorem-body sorry placeholders in Challenge.lean) unifying finite-dimensional binary CSS codes, Tillich-Zemor Hypergraph-Product (HGP) qLDPC codes, general commuting-matrix two-block (generalized bicycle and Bivariate-Bicycle) CSS architectures, exact CSS erasure recovery and the Bravyi-Terhal CSS Cleaning Lemma, and a formal structural interface to Stage IV isometric density-matrix predicates and Stage I 4-boundary tensor-network min-cut records. The first result establishes binary CSS subspace inclusions, rank bounds, and X/Z logical dimension symmetry. The second proves exact CSS orthogonality, bounded-weight LDPC check and per-type qubit degree preservation, and the exact Kunneth logical dimension formula for arbitrary finite HGP codes. The third formalizes general commuting-matrix two-block CSS orthogonality and LDPC degree bounds alongside two kernel-certified concrete HGP benchmarks: the [[13, 1]] (4, 4)-LDPC surface-code member HGP(rep3H, rep3H) and the [[58, 16]] (8, 8)-LDPC Hamming-product code HGP(hamming7H, hamming7H). The fourth proves exact CSS erasure recovery below Z-distance and the Bravyi-Terhal CSS Cleaning Lemma. The fifth proves that binary CSS coset-superposition maps are exact complex isometries preserving density matrices and maps any 4-qubit CSS X-check Tanner graph (with dummy vertex tensor 1) to a Stage I TensorNetwork whose homologous min-cut area is bounded above by boundary X-check cut edges. A clearly separated numerical section compares exact GF(2) encoding rates across HGP surface codes and Bivariate-Bicycle codes, including the [[144, 12]] Gross code.
+We present a self-contained Lean 4 and Mathlib formalization (six public theorems, zero custom axioms, zero sorry placeholders and zero linter suppressions in Solution.lean with warnings treated as errors, and six deliberate theorem-body sorry placeholders in Challenge.lean) unifying finite-dimensional binary CSS codes, Tillich-Zemor Hypergraph-Product (HGP) qLDPC codes, general commuting-matrix two-block (generalized bicycle and Bivariate-Bicycle) CSS architectures, exact CSS erasure recovery and the Bravyi-Terhal CSS Cleaning Lemma, code-space isometric encoding with exact X and Z stabilizer invariance, and the quantum Knill-Laflamme error-detection and error-correction conditions derived directly from binary CSS distances. The first four theorems formalize binary CSS subspace inclusions, rank bounds, and X/Z logical dimension symmetry; HGP CSS orthogonality, bounded-weight LDPC degree preservation, and the exact Kunneth logical dimension formula; general commuting-matrix two-block CSS orthogonality and LDPC bounds alongside kernel-certified [[13, 1]] and [[58, 16]] HGP benchmarks; and exact CSS erasure recovery below Z-distance together with the Bravyi-Terhal CSS Cleaning Lemma. The fifth theorem restricts the coset-superposition encoding map to logical representatives in the Z-check kernel that are linearly independent modulo the X-row space and proves that it is a complex isometry preserving density matrices whose image lies strictly in the +1 eigenspace of all X- and Z-stabilizers. The sixth theorem derives the exact single-error and two-error quantum Knill-Laflamme matrix conditions on encoded CSS states directly from the binary CSS distances via Pauli phase algebra and finite character orthogonality. A separated numerical section compares exact GF(2) encoding rates across HGP surface codes and Bivariate-Bicycle codes, including the [[144, 12]] Gross code.
 \end{abstract}
 
 \section{Introduction and Scope}
 \label{sec:intro}
 
-Quantum low-density parity-check (qLDPC) codes generalize planar surface codes to achieve bounded check weight and positive encoding rate $k/n$, substantially reducing the physical qubit overhead of fault-tolerant quantum memory. The foundational Calderbank--Shor--Steane (CSS) construction~\cite{CalderbankShor1996,Steane1996} reduces stabilizer orthogonality to binary matrix orthogonality $H_X H_Z^{\mathsf{T}} = 0$ over $\mathbb{F}_2$, while Grassl, Beth, and Pellizzari~\cite{GrasslBethPellizzari1997} established exact erasure recovery below code distance. MacKay, Mitchison, and McFadden~\cite{MacKayMitchisonMcFadden2004} pioneered sparse-graph bicycle qLDPC codes, and Tillich and Z\'emor~\cite{TillichZemor2014} introduced the Hypergraph Product (HGP) of arbitrary classical parity-check matrices, preserving bounded check and qubit degrees while achieving exact K\"unneth logical dimension and $O(\sqrt{n})$ distance. Bravyi and Terhal~\cite{BravyiTerhal2009} established the Cleaning Lemma linking region-supported logical operators to stabilizer deformations, while Kovalev and Pryadko~\cite{KovalevPryadko2013}, Panteleev and Kalachev~\cite{PanteleevKalachev2022}, and Bravyi et al.~\cite{Bravyi2024Nature} developed generalized bicycle, lifted-product, and Bivariate-Bicycle (BB) Gross-code architectures achieving high thresholds and low overhead. In parallel, holographic quantum error correction~\cite{PYHP2015,Harlow2017} connected stabilizer encodings to isometric density-matrix maps and tensor-network min-cut geometry.
+Quantum low-density parity-check (qLDPC) codes generalize planar surface codes to achieve bounded check weight and positive encoding rate $k/n$, substantially reducing the physical qubit overhead of fault-tolerant quantum memory. The foundational Calderbank--Shor--Steane (CSS) construction~\cite{CalderbankShor1996,Steane1996} reduces stabilizer orthogonality to binary matrix orthogonality $H_X H_Z^{\mathsf{T}} = 0$ over $\mathbb{F}_2$, while Knill and Laflamme~\cite{KnillLaflamme1997} established the necessary and sufficient Hilbert-space matrix conditions $P E_a^\dagger E_b P = c_{ab} P$ for quantum error correction, and Grassl, Beth, and Pellizzari~\cite{GrasslBethPellizzari1997} established exact erasure recovery below code distance. MacKay, Mitchison, and McFadden~\cite{MacKayMitchisonMcFadden2004} pioneered sparse-graph bicycle qLDPC codes, and Tillich and Z\'emor~\cite{TillichZemor2014} introduced the Hypergraph Product (HGP) of arbitrary classical parity-check matrices, preserving bounded check and qubit degrees while achieving exact K\"unneth logical dimension and $O(\sqrt{n})$ distance. Bravyi and Terhal~\cite{BravyiTerhal2009} established the Cleaning Lemma linking region-supported logical operators to stabilizer deformations, while Kovalev and Pryadko~\cite{KovalevPryadko2013}, Panteleev and Kalachev~\cite{PanteleevKalachev2022}, and Bravyi et al.~\cite{Bravyi2024Nature} developed generalized bicycle, lifted-product, and Bivariate-Bicycle (BB) Gross-code architectures achieving high thresholds and low overhead. In parallel, holographic quantum error correction~\cite{Harlow2017} connected stabilizer encodings to isometric density-matrix maps.
 
-This manuscript accompanies the standalone Lean~4 (\texttt{v4.35.0-rc2} release candidate) and Mathlib repository \texttt{quantum-tensor-qldpc-palomar}. It formalizes five public theorems under \texttt{namespace QTEQLDPC} using only Lean's three standard axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}). The file \texttt{Solution.lean} has zero \texttt{sorry} placeholders and zero linter suppressions under \texttt{-DwarningAsError=true} (while \texttt{Challenge.lean} contains five deliberate theorem-body \texttt{sorry} placeholders and zero in definitions) and zero external Lean dependencies beyond Mathlib.
+This manuscript accompanies the standalone Lean~4 (\texttt{v4.35.0-rc2} release candidate) and Mathlib repository \texttt{quantum-\allowbreak tensor-\allowbreak qldpc}. It formalizes six public theorems under \texttt{namespace QTEQLDPC} using only Lean's three standard axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.\allowbreak choice}). The file \texttt{Solution.lean} compiles cleanly under \texttt{-DwarningAsError\allowbreak =true} with zero \texttt{sorry} placeholders, zero linter suppressions, and zero external Lean dependencies beyond Mathlib, while \texttt{Challenge.lean} contains six deliberate theorem-body \texttt{sorry} placeholders and zero in definitions.
 
 \paragraph{Honest attribution, related formalization work, and scope.}
-Theorems~\ref{thm:css-algebra}--\ref{thm:erasure-cleaning} formalize known foundational theorems of finite-dimensional quantum coding theory~\cite{CalderbankShor1996,Steane1996,GrasslBethPellizzari1997,MacKayMitchisonMcFadden2004,BravyiTerhal2009,KovalevPryadko2013,TillichZemor2014,Bravyi2024Nature}. Contemporaneous Lean~4 QEC frameworks---notably \textbf{Lean-QEC}~\cite{Ehatamm2026LeanQEC} and \textbf{QECLean}~\cite{QECLean2026}---formalize full Pauli-group stabilizer semantics, homological chain complexes, and SAT/LRAT kernel-verified minimum distances for industrial BB codes (including the $[[144, 12, 12]]$ Gross code). By contrast, this artifact is a compact Mathlib-only companion note focused on lightweight $\mathbb{F}_2$ CSS, HGP, and two-block algebra, Bravyi--Terhal cleaning, and structural interface compatibility in Theorem~\ref{thm:bridges}: specifically, (i) a binary-subspace coset-superposition isometry reusing Stage~IV predicates (\texttt{IsIsometry}, \texttt{IsDensityMatrix}~\cite{Jongsma2026StageIV}; independent of $H_Z$ unless $L_i \in \mathrm{binKer}(H_Z)$ is additionally assumed), and (ii) a purely combinatorial 4-qubit $X$-check Tanner incidence-graph cut upper bound reusing Stage~I tensor-network records (\texttt{TensorNetwork}, \texttt{homologousCuts}, \texttt{tnCutEdges}, \texttt{rtMinCutArea}~\cite{Jongsma2026StageI}) with dummy vertex tensor $1$, together with the kernel-checked $[[13, 1]]$ and $[[58, 16]]$ HGP benchmarks in Theorem~\ref{thm:bb-benchmarks}(2)--(3). Section~\ref{sec:numerics} reports companion Python $\mathbb{F}_2$-rank and encoding-rate benchmarks explicitly separated from the Lean-verified theorems. Wider literature priority beyond the cited references is unknown and not claimed. Asymptotic minimum-distance lower bounds ($\Omega(\sqrt{n})$ or $\Omega(n)$), Pauli-group stabilizer semantics, fault-tolerant decoding algorithms, circuit-level noise thresholds, and infinite-dimensional operator algebras remain outside the scope of this work.
+Theorems~\ref{thm:css-algebra}--\ref{thm:knill-laflamme} formalize known foundational theorems of finite-dimensional quantum coding theory~\cite{CalderbankShor1996,Steane1996,KnillLaflamme1997,GrasslBethPellizzari1997,MacKayMitchisonMcFadden2004,BravyiTerhal2009,KovalevPryadko2013,TillichZemor2014,Bravyi2024Nature}. Contemporaneous Lean~4 QEC frameworks---notably \textbf{Lean-QEC}~\cite{Ehatamm2026LeanQEC} (formalizing full Pauli-group stabilizer semantics and SAT/LRAT kernel-verified minimum distances for industrial BB codes including the $[[144, 12, 12]]$ Gross code), \textbf{QECert}~\cite{He2026QECert} (formalizing stabilizer and CSS code verification in Lean~4), and \textbf{QECLean}~\cite{QECLean2026} (providing compositional QEC code combinators)---address broader fault-tolerant QEC toolchains. By contrast, this artifact is a compact Mathlib-only companion note bridging binary $\mathbb{F}_2$ CSS, HGP, and two-block algebra and Bravyi--Terhal cleaning directly to complex Hilbert-space Pauli operators, Stage~IV density-matrix predicates (\texttt{IsIsometry}, \texttt{IsDensityMatrix}~\cite{Jongsma2026StageIV}), exact $X$/$Z$ stabilizer invariance (Theorem~\ref{thm:codespace-stab}), and the exact single-error and two-error quantum Knill--Laflamme matrix conditions (Theorem~\ref{thm:knill-laflamme}), together with the kernel-checked $[[13, 1]]$ and $[[58, 16]]$ HGP benchmarks in Theorem~\ref{thm:bb-benchmarks}(2)--(3). Section~\ref{sec:numerics} reports companion Python $\mathbb{F}_2$-rank and encoding-rate benchmarks explicitly separated from the Lean-verified theorems. Wider literature priority beyond the cited references is unknown and not claimed. Asymptotic minimum-distance lower bounds ($\Omega(\sqrt{n})$ or $\Omega(n)$), fault-tolerant decoding algorithms, circuit-level noise thresholds, and infinite-dimensional operator algebras remain outside the scope of this work.
 
 \begin{table}[ht]
 \centering
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{One-to-one traceability between manuscript theorems and kernel-verified Lean~4 declarations in \texttt{Challenge.lean} / \texttt{Solution.lean} (\texttt{comparator.json}). Every theorem depends strictly on \texttt{[propext, Quot.sound, Classical.choice]}.}
 \label{tab:traceability}
 \begin{tabular}{@{}lll@{}}
@@ -58,7 +59,8 @@ Thm.~\ref{thm:css-algebra} & \texttt{css\_algebra\_and\_logical\_dim\_symmetry} 
 Thm.~\ref{thm:hgp} & \texttt{hgp\_qldpc\_ldpc\_and\_kunneth\_dim} & HGP orthogonality, LDPC \& K\"unneth dim \\
 Thm.~\ref{thm:bb-benchmarks} & \texttt{bivariate\_bicycle\_and\_hgp\_benchmarks} & BB CSS/LDPC \& $[[13,1]]$, $[[58,16]]$ HGP \\
 Thm.~\ref{thm:erasure-cleaning} & \texttt{css\_erasure\_recovery\_and\_cleaning\_lemma} & CSS erasure recovery \& Cleaning Lemma \\
-Thm.~\ref{thm:bridges} & \texttt{css\_stage4\_isometry\_and\_stage1\_tanner\_bridge} & Stage~IV isometry \& Stage~I Tanner cut \\
+Thm.~\ref{thm:codespace-stab} & \texttt{css\_codespace\_encoding\_and\_stabilizer\_invariance} & Code-space isometry \& $X$/$Z$ stabilizers \\
+Thm.~\ref{thm:knill-laflamme} & \texttt{css\_distance\_implies\_knill\_laflamme} & CSS distance $\Rightarrow$ Knill--Laflamme \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -89,9 +91,11 @@ A \texttt{CSSCode} on $(n, m_x, m_z)$ consists of binary parity-check matrices $
   \mathrm{cssLogicalDimZ}(C) &:= \dim_{\mathbb{F}_2}(\mathrm{binKer}(H_Z)) - \dim_{\mathbb{F}_2}(\mathrm{binRowSpace}(H_X)), \\
   \mathrm{cssLogicalDimX}(C) &:= \dim_{\mathbb{F}_2}(\mathrm{binKer}(H_X)) - \dim_{\mathbb{F}_2}(\mathrm{binRowSpace}(H_Z)), \\
   \mathrm{HasZDistanceAtLeast}(C, d) &:\iff \forall v \in \mathrm{binKer}(H_Z),\; v \notin \mathrm{binRowSpace}(H_X) \nonumber \\
+  &\qquad\qquad \implies d \le \mathrm{hammingWeight}(v), \\
+  \mathrm{HasXDistanceAtLeast}(C, d) &:\iff \forall v \in \mathrm{binKer}(H_X),\; v \notin \mathrm{binRowSpace}(H_Z) \nonumber \\
   &\qquad\qquad \implies d \le \mathrm{hammingWeight}(v).
 \end{align}
-(Convention note: $\mathrm{HasZDistanceAtLeast}$ and $\mathrm{cssLogicalDimZ}$ are named after the $H_Z$ parity-check kernel $\mathrm{binKer}(H_Z)/\mathrm{binRowSpace}(H_X)$; all results hold symmetrically under $H_X \leftrightarrow H_Z$ over $\mathbb{F}_2$.)
+(Convention note: \texttt{HasZDistance\allowbreak AtLeast} and \texttt{cssLogical\allowbreak DimZ} refer to $\mathrm{binKer}(H_Z)$ modulo $\mathrm{binRowSpace}(H_X)$, bounding undetectable $X$-type errors $e_X$. Symmetrically, \texttt{HasXDistance\allowbreak AtLeast} and \texttt{cssLogical\allowbreak DimX} refer to $\mathrm{binKer}(H_X)$ modulo $\mathrm{binRowSpace}(H_Z)$, bounding undetectable $Z$-type errors $e_Z$.)
 \end{definition}
 
 \begin{definition}[Hypergraph-Product and Bivariate-Bicycle Constructors]
@@ -117,20 +121,22 @@ The two concrete classical seed matrices in \texttt{Challenge.lean} are the 3-bi
 \end{equation}
 \end{definition}
 
-\begin{definition}[Stage~IV Isometric Encodings and Stage~I Tanner Tensor Networks]
-Carrying forward verbatim Stage~IV predicates~\cite{Jongsma2026StageIV}, a complex matrix $\rho \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$ satisfies \texttt{IsDensityMatrix} iff $\rho^\dagger = \rho$, $\forall v : n \to \mathbb{C},\; 0 \le (\mathrm{star}\,v \cdot (\rho v)).\mathrm{re}$ (where $\mathrm{star}\,v$ denotes entrywise complex conjugation), and $\operatorname{Tr}(\rho) = 1$; a matrix $V \in \mathrm{Matrix}\,m\,n\,\mathbb{C}$ satisfies \texttt{IsIsometry} iff $V^\dagger V = I$. Given a \texttt{CSSCode} $C$ and logical representative family $L : k_{\mathrm{idx}} \to (n \to \mathbb{F}_2)$, let $S_X := \{v \in n \to \mathbb{F}_2 : v \in \mathrm{binRowSpace}(H_X)\}$. The CSS coset-superposition encoding matrix $V = \mathrm{cssEncodeIsometry}(C, L) \in \mathrm{Matrix}\,(n \to \mathbb{F}_2)\,(k_{\mathrm{idx}} \to \mathbb{F}_2)\,\mathbb{C}$ has entries
+\begin{definition}[Stage~IV Isometric Encodings and $n$-Qubit Pauli Operators]
+Carrying forward verbatim Stage~IV predicates~\cite{Jongsma2026StageIV}, a complex matrix $\rho \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$ satisfies \texttt{IsDensityMatrix} iff $\rho^\dagger = \rho$, $\forall v : n \to \mathbb{C},\; 0 \le (\mathrm{star}\,v \cdot (\rho v)).\mathrm{re}$ (where $\mathrm{star}\,v$ denotes entrywise complex conjugation), and $\operatorname{Tr}(\rho) = 1$; a matrix $V \in \mathrm{Matrix}\,m\,n\,\mathbb{C}$ satisfies \texttt{IsIsometry} iff $V^\dagger V = I$. For binary vectors $e_X, e_Z : n \to \mathbb{F}_2$, we define the binary phase character $\mathrm{pauliPhase}(z, x) \in \{\pm 1\} \subset \mathbb{C}$ and the $n$-qubit Pauli operator $\mathrm{pauliOp}(e_X, e_Z) = X(e_X) Z(e_Z) \in \mathrm{Matrix}\,(n \to \mathbb{F}_2)\,(n \to \mathbb{F}_2)\,\mathbb{C}$ by
+\begin{align}
+  \mathrm{pauliPhase}(z, x) &:= \begin{cases} 1 & \text{if } z \cdot x = 0 \text{ in } \mathbb{F}_2, \\ -1 & \text{otherwise,} \end{cases} \\
+  \mathrm{pauliOp}(e_X, e_Z)_{x, y} &:= \begin{cases} \mathrm{pauliPhase}(e_Z, y) & \text{if } x = y + e_X, \\ 0 & \text{otherwise.} \end{cases}
+  \label{eq:pauli-op}
+\end{align}
+Given a \texttt{CSSCode} $C$ and logical representative family $L : k_{\mathrm{idx}} \to (n \to \mathbb{F}_2)$, let $S_X := \{v \in n \to \mathbb{F}_2 : v \in \mathrm{binRowSpace}(H_X)\}$. The CSS coset-superposition encoding matrix
+\begin{equation*}
+  V := \mathrm{cssEncodeIsometry}(C, L) \in \mathrm{Matrix}\,(n \to \mathbb{F}_2)\,(k_{\mathrm{idx}} \to \mathbb{F}_2)\,\mathbb{C}
+\end{equation*}
+has entries
 \begin{equation}
   V_{x, \ell} := \begin{cases} |S_X|^{-1/2} & \text{if } x - \sum_{i \in k_{\mathrm{idx}}} \ell_i L_i \in \mathrm{binRowSpace}(H_X), \\ 0 & \text{otherwise.} \end{cases}
   \label{eq:css-iso}
 \end{equation}
-Carrying forward verbatim the five Stage~I tensor-network definitions~\cite{Jongsma2026StageI}, a finite 4-boundary \texttt{TensorNetwork} $N$ on finite vertex and edge sets $(V, E)$ with boundary dimensions $d : \mathrm{Fin}\,4 \to \mathbb{N}$ consists of maps $\mathrm{bdry} : \mathrm{Fin}\,4 \to V$, $\mathrm{src}, \mathrm{dst} : E \to V$, positive bond dimensions $\mathrm{bondDim} : E \to \mathbb{N}_{>0}$, and a local vertex tensor $\mathrm{vertex}$. For any vertex subset $C \subseteq V$ and boundary region $L \subseteq \mathrm{Fin}\,4$, we define
-\begin{align}
-  \mathrm{tnCutEdges}(N, C) &:= \{e \in E : (\mathrm{src}(e) \in C \wedge \mathrm{dst}(e) \notin C) \vee (\mathrm{src}(e) \notin C \wedge \mathrm{dst}(e) \in C)\}, \\
-  \mathrm{rtCutBond}(N, C) &:= \prod_{e \in \mathrm{tnCutEdges}(N, C)} \mathrm{bondDim}(e), \\
-  \mathrm{homologousCuts}(N, L) &:= \{C \subseteq V : \forall s \in \mathrm{Fin}\,4,\; \mathrm{bdry}(s) \in C \iff s \in L\}, \\
-  \mathrm{rtMinCutArea}(N, L) &:= \inf_{C \in \mathrm{homologousCuts}(N, L)} \frac{\log(\mathrm{rtCutBond}(N, C))}{\log 2}.
-\end{align}
-For any 4-qubit \texttt{CSSCode} $C$ on $\mathrm{Fin}\,4$, the $X$-check Tanner network $\mathrm{cssTannerNet}(C)$ is defined on vertex set $\mathrm{Fin}\,4 \oplus m_x$, edge set $\{e = (j, c) \in \mathrm{Fin}\,4 \times m_x : (H_X)_{c,j} \neq 0\}$ with $\mathrm{src}(j,c) = \mathrm{inl}\,j$, $\mathrm{dst}(j,c) = \mathrm{inr}\,c$, $\mathrm{bdry} = \mathrm{inl}$, uniform $\mathrm{bondDim} \equiv 2$, and dummy constant vertex tensor $\mathrm{vertex} \equiv 1$. For $A \subseteq \mathrm{Fin}\,4$, $\mathrm{boundaryXChecks}(C, A) := \{c \in m_x : (\exists j \in A,\; (H_X)_{c,j} \neq 0) \wedge (\exists j \notin A,\; (H_X)_{c,j} \neq 0)\}$.
 \end{definition}
 
 \section{Main Kernel-Verified Theorems}
@@ -230,35 +236,88 @@ $\mathrm{HGP}(\texttt{hamming7H}, \texttt{hamming7H})$ & $58$ & $16$ & $(8, 8)$ 
 For every finite \texttt{CSSCode} $C$ on $(n, m_x, m_z)$:
 \begin{enumerate}
   \item \textbf{Exact CSS erasure recovery:} For any $d \in \mathbb{N}$ and $E \subseteq n$ with $|E| < d$ such that $\mathrm{HasZDistanceAtLeast}(C, d)$ holds, any two errors $e_1, e_2 : n \to \mathbb{F}_2$ whose supports lie in $E$ ($\mathrm{binSupport}(e_i) \subseteq E$) and have equal syndrome $H_Z e_1 = H_Z e_2$ satisfy $e_1 - e_2 \in \mathrm{binRowSpace}(H_X)$.
-  \item \textbf{Bravyi--Terhal CSS Cleaning Lemma:} For every subset $A \subseteq n$ supporting no nontrivial $Z$-logical operator (that is, $\forall v \in \mathrm{binKer}(H_Z)$, $\mathrm{binSupport}(v) \subseteq A \implies v \in \mathrm{binRowSpace}(H_X)$) and every $u \in \mathrm{binKer}(H_X)$, there exists $s \in \mathrm{binRowSpace}(H_Z)$ such that $(u + s)_j = 0$ for all $j \in A$.
+  \item \textbf{Bravyi--Terhal CSS Cleaning Lemma:} For every subset $A \subseteq n$ supporting no nontrivial element of $\mathrm{binKer}(H_Z) \setminus \mathrm{binRowSpace}(H_X)$ (undetectable $X$-type logical operator; that is, $\forall v \in \mathrm{binKer}(H_Z)$, $\mathrm{binSupport}(v) \subseteq A \implies v \in \mathrm{binRowSpace}(H_X)$) and every $u \in \mathrm{binKer}(H_X)$, there exists $s \in \mathrm{binRowSpace}(H_Z)$ such that $(u + s)_j = 0$ for all $j \in A$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}[Proof outline]
-For Part~(1), $H_Z(e_1 - e_2) = 0$ puts $e_1 - e_2 \in \mathrm{binKer}(H_Z)$, while $\mathrm{binSupport}(e_1 - e_2) \subseteq E$ forces $\mathrm{hammingWeight}(e_1 - e_2) \le |E| < d$; by $\mathrm{HasZDistanceAtLeast}(C, d)$, $e_1 - e_2$ cannot lie outside $\mathrm{binRowSpace}(H_X)$. For Part~(2), consider the restriction linear map $\pi_A : \mathrm{binRowSpace}(H_Z) \to (A \to \mathbb{F}_2)$. Under the standard nondegenerate $\mathbb{F}_2$ dot product on $A \to \mathbb{F}_2$, any vector $w : A \to \mathbb{F}_2$ orthogonal to $\mathrm{range}(\pi_A)$ extends by zero outside $A$ to a vector $\tilde{w} \in \mathrm{binKer}(H_Z)$ with $\mathrm{binSupport}(\tilde{w}) \subseteq A$. By the no-nontrivial-$Z$-logical hypothesis, $\tilde{w} \in \mathrm{binRowSpace}(H_X)$, so $\tilde{w} \perp u$ for every $u \in \mathrm{binKer}(H_X)$, meaning $w \perp \pi_A(u)$. By finite-dimensional double-orthogonal duality over $\mathbb{F}_2$, $\pi_A(u) \in \mathrm{range}(\pi_A)$, yielding $s \in \mathrm{binRowSpace}(H_Z)$ with $(u + s)|_A = 0$.
+For Part~(1), $H_Z(e_1 - e_2) = 0$ puts $e_1 - e_2 \in \mathrm{binKer}(H_Z)$, while $\mathrm{binSupport}(e_1 - e_2) \subseteq E$ forces $\mathrm{hammingWeight}(e_1 - e_2) \le |E| < d$; by $\mathrm{HasZDistanceAtLeast}(C, d)$, $e_1 - e_2$ cannot lie outside $\mathrm{binRowSpace}(H_X)$. For Part~(2), consider the restriction linear map $\pi_A : \mathrm{binRowSpace}(H_Z) \to (A \to \mathbb{F}_2)$. Under the standard nondegenerate $\mathbb{F}_2$ dot product on $A \to \mathbb{F}_2$, any vector $w : A \to \mathbb{F}_2$ orthogonal to $\mathrm{range}(\pi_A)$ extends by zero outside $A$ to a vector $\tilde{w} \in \mathrm{binKer}(H_Z)$ with $\mathrm{binSupport}(\tilde{w}) \subseteq A$. By the cleaning hypothesis (no nontrivial element of $\mathrm{binKer}(H_Z) \setminus \mathrm{binRowSpace}(H_X)$ supported in $A$), $\tilde{w} \in \mathrm{binRowSpace}(H_X)$, so $\tilde{w} \perp u$ for every $u \in \mathrm{binKer}(H_X)$, meaning $w \perp \pi_A(u)$. By finite-dimensional double-orthogonal duality over $\mathbb{F}_2$, $\pi_A(u) \in \mathrm{range}(\pi_A)$, yielding $s \in \mathrm{binRowSpace}(H_Z)$ with $(u + s)|_A = 0$.
 \end{proof}
 
-\begin{theorem}[Stage~IV Isometric Density-Matrix Interface and Stage~I Tanner Cut Bound]
-\label{thm:bridges}
-\noindent\emph{Lean~4:} \texttt{QTEQLDPC.\allowbreak css\_stage4\_isometry\_and\_stage1\_tanner\_bridge}.
+\begin{theorem}[CSS Code-Space Isometric Encoding and Exact $X$/$Z$ Stabilizer Invariance]
+\label{thm:codespace-stab}
+\noindent\emph{Lean~4:} \texttt{QTEQLDPC.\allowbreak css\_codespace\_encoding\_\allowbreak and\_stabilizer\_invariance}.\\
+For every finite \texttt{CSSCode} $C$ on $(n, m_x, m_z)$, finite index type $k_{\mathrm{idx}}$, and logical representative family $L : k_{\mathrm{idx}} \to (n \to \mathbb{F}_2)$ satisfying:
 \begin{enumerate}
-  \item \textbf{Stage~IV isometric encoding interface:} For every finite \texttt{CSSCode} $C$ on $(n, m_x, m_z)$, finite index type $k_{\mathrm{idx}}$, and family $L : k_{\mathrm{idx}} \to (n \to \mathbb{F}_2)$ linearly independent modulo $\mathrm{binRowSpace}(H_X)$ ($\forall \ell : k_{\mathrm{idx}} \to \mathbb{F}_2,\; \sum_i \ell_i L_i \in \mathrm{binRowSpace}(H_X) \implies \ell = 0$), the matrix $V := \mathrm{cssEncodeIsometry}(C, L)$ satisfies \texttt{IsIsometry V}, and for every logical density matrix $\rho \in \mathrm{Matrix}\,(k_{\mathrm{idx}} \to \mathbb{F}_2)\,(k_{\mathrm{idx}} \to \mathbb{F}_2)\,\mathbb{C}$ (\texttt{IsDensityMatrix $\rho$}),
+  \item $L_i \in \mathrm{binKer}(H_Z)$ for all $i \in k_{\mathrm{idx}}$ (every representative lies in the $Z$-check kernel), and
+  \item $\forall \ell : k_{\mathrm{idx}} \to \mathbb{F}_2,\; \sum_i \ell_i L_i \in \mathrm{binRowSpace}(H_X) \implies \ell = 0$ (linear independence modulo $\mathrm{binRowSpace}(H_X)$),
+\end{enumerate}
+let $V := \mathrm{cssEncodeIsometry}(C, L)$. Then:
+\begin{align}
+  &\texttt{IsIsometry}\;V \qquad (V^\dagger V = I), \\
+  &\forall \rho,\quad \texttt{IsDensityMatrix}\;\rho \implies \texttt{IsDensityMatrix}\big(V \rho V^\dagger\big), \\
+  &\forall x \in \mathrm{binRowSpace}(H_X),\quad \mathrm{pauliOp}(x, 0)\, V = V, \\
+  &\forall z \in \mathrm{binRowSpace}(H_Z),\quad \mathrm{pauliOp}(0, z)\, V = V.
+\end{align}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Distinct bitstrings $\ell_1 \neq \ell_2$ index disjoint cosets of $\mathrm{binRowSpace}(H_X)$ by linear independence modulo $\mathrm{binRowSpace}(H_X)$, making off-diagonal entries of $V^\dagger V$ vanish; each diagonal column sums $|S_X|$ equal terms of magnitude $|S_X|^{-1}$, giving $V^\dagger V = I$. Conjugation by any isometry preserves Hermiticity, quadratic-form positivity, and trace ($\operatorname{Tr}(V \rho V^\dagger) = \operatorname{Tr}(\rho V^\dagger V) = \operatorname{Tr}(\rho) = 1$). For $X$-stabilizer invariance, $(\mathrm{pauliOp}(x, 0) V)_{y, \ell} = V_{y + x, \ell} = V_{y, \ell}$ because $x \in \mathrm{binRowSpace}(H_X)$ preserves cosets of $\mathrm{binRowSpace}(H_X)$. For $Z$-stabilizer invariance, $(\mathrm{pauliOp}(0, z) V)_{y, \ell} = \mathrm{pauliPhase}(z, y)\,V_{y, \ell}$; whenever $V_{y, \ell} \neq 0$, we have $y = r(\ell) + u$ with $r(\ell) = \sum_i \ell_i L_i \in \mathrm{binKer}(H_Z)$ (by hypothesis) and $u \in \mathrm{binRowSpace}(H_X) \le \mathrm{binKer}(H_Z)$ (by CSS orthogonality, Theorem~\ref{thm:css-algebra}), so $y \in \mathrm{binKer}(H_Z)$. Writing $z = H_Z^{\mathsf{T}} w \in \mathrm{binRowSpace}(H_Z)$ gives $z \cdot y = w \cdot (H_Z y) = 0$, hence $\mathrm{pauliPhase}(z, y) = 1$.
+\end{proof}
+
+\begin{theorem}[CSS Algebraic Distance Implies the Quantum Knill--Laflamme Conditions]
+\label{thm:knill-laflamme}
+\noindent\emph{Lean~4:} \texttt{QTEQLDPC.\allowbreak css\_distance\_implies\_\allowbreak knill\_laflamme}.\\
+Under the hypotheses of Theorem~\ref{thm:codespace-stab} on $(C, L)$, assume further that $d_X, d_Z \in \mathbb{N}$ satisfy
+\begin{equation*}
+  \mathrm{HasZDistanceAtLeast}(C, d_X) \qquad \text{and} \qquad \mathrm{HasXDistanceAtLeast}(C, d_Z),
+\end{equation*}
+and set $V := \mathrm{cssEncodeIsometry}(C, L)$, $P_{\mathrm{code}} := V V^\dagger$ (the projector onto the $2^{|k_{\mathrm{idx}}|}$-dimensional encoded subspace, which equals the full CSS code space when $|k_{\mathrm{idx}}| = \mathrm{cssLogicalDimZ}(C)$), $R_X := \mathrm{binRowSpace}(H_X)$, and $R_Z := \mathrm{binRowSpace}(H_Z)$. Then:
+\begin{enumerate}
+  \item \textbf{Single-error Knill--Laflamme detection and orthogonality:} For every Pauli operator $\mathrm{pauliOp}(e_X, e_Z)$ with $\mathrm{hammingWeight}(e_X) < d_X$ and $\mathrm{hammingWeight}(e_Z) < d_Z$, letting
+  \begin{equation*}
+    c(e_X, e_Z) := \begin{cases} 1 & \text{if } e_X \in R_X \;\wedge\; e_Z \in R_Z, \\ 0 & \text{otherwise,} \end{cases}
+  \end{equation*}
+  we have
   \begin{equation}
-    \texttt{IsDensityMatrix}\big(V \rho V^\dagger\big).
+    V^\dagger\,\mathrm{pauliOp}(e_X, e_Z)\,V = c(e_X, e_Z)\, I,
+    \qquad
+    P_{\mathrm{code}}\,\mathrm{pauliOp}(e_X, e_Z)\,P_{\mathrm{code}} = c(e_X, e_Z)\, P_{\mathrm{code}}.
+    \label{eq:kl-single}
   \end{equation}
-  (Scope note: this binary-subspace coset-superposition isometry does not use $H_Z$ and allows $|k_{\mathrm{idx}}|$ up to $\dim(\mathbb{F}_2^n/\mathrm{binRowSpace}(H_X))$; restricting the encoded image to the $+1$ eigenspace of $Z$-stabilizers additionally requires $L_i \in \mathrm{binKer}(H_Z)$.)
-  \item \textbf{Stage~I 4-qubit Tanner-graph min-cut upper bound:} For any 4-qubit \texttt{CSSCode} $C$ on $(\mathrm{Fin}\,4, m_x, m_z)$ and subset $A \subseteq \mathrm{Fin}\,4$, the boundary map $(\mathrm{cssTannerNet}\,C).\mathrm{bdry}$ is injective, and there exists a vertex cut $C_A \subseteq \mathrm{Fin}\,4 \oplus m_x$ such that
-  \begin{align}
-    C_A &\in \mathrm{homologousCuts}(\mathrm{cssTannerNet}\,C, A), \\
-    \mathrm{rtMinCutArea}(\mathrm{cssTannerNet}\,C, A) &\le \big|\mathrm{tnCutEdges}(\mathrm{cssTannerNet}\,C, C_A)\big|, \\
-    \forall (j, c) \in \mathrm{tnCutEdges}(\mathrm{cssTannerNet}\,C, C_A),\quad &c \in \mathrm{boundaryXChecks}(C, A).
-  \end{align}
-  (Scope note: $\mathrm{cssTannerNet}(C)$ depends only on $H_X$---it does not use $H_Z$ or $\mathrm{orth}$---and models a purely combinatorial 4-qubit $X$-check incidence graph with dummy vertex tensor $1$; the witness cut $C_A$ provides a valid homologous upper bound that is not always minimal, e.g., $1 < 3$ on $[[4,2,2]]$ for $A = \{0,1,2\}$.)
+  \item \textbf{Two-error Knill--Laflamme error-correction condition:} For all pairs $(e_{X1}, e_{Z1})$ and $(e_{X2}, e_{Z2})$ satisfying
+  \begin{align*}
+    \mathrm{hammingWeight}(e_{X1}) + \mathrm{hammingWeight}(e_{X2}) &< d_X, \\
+    \mathrm{hammingWeight}(e_{Z1}) + \mathrm{hammingWeight}(e_{Z2}) &< d_Z,
+  \end{align*}
+  set $E_k := \mathrm{pauliOp}(e_{Xk}, e_{Zk})$ ($k = 1, 2$), $e_X' := e_{X1} + e_{X2}$, $e_Z' := e_{Z1} + e_{Z2}$, and
+  \begin{equation*}
+    c_{12} := \begin{cases} \mathrm{pauliPhase}(e_{Z1}, e_X') & \text{if } e_X' \in R_X \;\wedge\; e_Z' \in R_Z, \\ 0 & \text{otherwise.} \end{cases}
+  \end{equation*}
+  Then
+  \begin{equation}
+    V^\dagger (E_1^\dagger E_2) V = c_{12}\, I,
+    \qquad
+    P_{\mathrm{code}} (E_1^\dagger E_2) P_{\mathrm{code}} = c_{12}\, P_{\mathrm{code}}.
+    \label{eq:kl-two}
+  \end{equation}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}[Proof outline]
-For Part~(1), distinct bitstrings $\ell_1 \neq \ell_2$ index disjoint cosets of $\mathrm{binRowSpace}(H_X)$ by linear independence modulo $\mathrm{binRowSpace}(H_X)$, making off-diagonal inner products of $V^\dagger V$ vanish; each diagonal column sums $|S_X|$ equal terms of magnitude $|S_X|^{-1}$, giving $V^\dagger V = I$. Conjugation by any isometry preserves Hermiticity, quadratic-form positivity, and trace ($\operatorname{Tr}(V \rho V^\dagger) = \operatorname{Tr}(\rho V^\dagger V) = \operatorname{Tr}(\rho) = 1$). For Part~(2), $\mathrm{bdry} = \mathrm{inl}$ is injective; taking $C_A := \mathrm{inl}(A) \cup \mathrm{inr}(\{c \in m_x : \forall j,\; (H_X)_{c,j} \neq 0 \implies j \in A\})$ gives a homologous cut whose cut edges are precisely those $(j, c)$ with $j \in A$ and $c$ also incident to some $j' \notin A$, so $c \in \mathrm{boundaryXChecks}(C, A)$. Because every edge has $\mathrm{bondDim} = 2$, $\log(\mathrm{rtCutBond})/\log 2 = |\mathrm{tnCutEdges}|$, bounding the infimum $\mathrm{rtMinCutArea}$ from above.
+For Part~(1), set $r(\ell) := \sum_i \ell_i L_i \in \mathrm{binKer}(H_Z)$. Expanding the matrix product gives the $(\ell_1, \ell_2)$ entry of $V^\dagger \mathrm{pauliOp}(e_X, e_Z) V$ as
+\begin{equation*}
+  \sum_x \overline{V_{x, \ell_1}}\,\mathrm{pauliPhase}(e_Z, x + e_X)\,V_{x + e_X, \ell_2}.
+\end{equation*}
+If a term is nonzero, then $x - r(\ell_1) \in R_X$ and $(x + e_X) - r(\ell_2) \in R_X$, so their difference $e_X + r(\ell_1) - r(\ell_2)$ lies in $R_X$, hence in $\mathrm{binKer}(H_Z)$. Since $r(\ell_1), r(\ell_2) \in \mathrm{binKer}(H_Z)$, we get $e_X \in \mathrm{binKer}(H_Z)$. Combining $\mathrm{hammingWeight}(e_X) < d_X$ with the distance hypothesis \texttt{HasZDistance\allowbreak AtLeast} forces $e_X \in R_X$, hence $r(\ell_1) - r(\ell_2) \in R_X$ and $\ell_1 = \ell_2$ by linear independence. Thus every entry with $\ell_1 \neq \ell_2$ or $e_X \notin R_X$ vanishes. When $e_X \in R_X$ and $\ell_1 = \ell_2 = \ell$, shifting $x = u + r(\ell)$ over $u \in S_X$ factors the diagonal entry as
+\begin{equation*}
+  |S_X|^{-1}\,\mathrm{pauliPhase}\big(e_Z, r(\ell) + e_X\big) \sum_{u \in S_X} \mathrm{pauliPhase}(e_Z, u).
+\end{equation*}
+If $e_Z \notin R_Z$, then $\mathrm{hammingWeight}(e_Z) < d_Z$ and $\mathrm{HasXDistanceAtLeast}(C, d_Z)$ imply $e_Z \notin \mathrm{binKer}(H_X)$, so some row $u_0$ of $H_X$ satisfies $e_Z \cdot u_0 = 1$; translating $u \mapsto u + u_0$ on $S_X$ negates the character sum, forcing it to vanish. If $e_Z \in R_Z$, then $e_Z$ is orthogonal to $\mathrm{binKer}(H_Z) \ni r(\ell), e_X, u$, so every phase equals $1$ and the diagonal entry equals $|S_X|^{-1} \cdot |S_X| = 1$. Multiplying by $V$ on the left and $V^\dagger$ on the right gives the $P_{\mathrm{code}}$ identity. For Part~(2), direct entrywise evaluation gives
+\begin{equation*}
+  E_1^\dagger E_2 = \mathrm{pauliPhase}(e_{Z1}, e_{X1} + e_{X2})\,\mathrm{pauliOp}(e_{X1} + e_{X2}, e_{Z1} + e_{Z2}),
+\end{equation*}
+and the Hamming-weight triangle inequality $\mathrm{hammingWeight}(u + v) \le \mathrm{hammingWeight}(u) + \mathrm{hammingWeight}(v)$ reduces~\eqref{eq:kl-two} directly to~\eqref{eq:kl-single}.
 \end{proof}
 
 \section{Companion Numerical Benchmarks: Rate and Overhead Scaling}
@@ -266,7 +325,7 @@ For Part~(1), distinct bitstrings $\ell_1 \neq \ell_2$ index disjoint cosets of 
 
 \textit{Scope note: Table~\ref{tab:qldpc-numerics} is a companion Python $\mathbb{F}_2$-rank numerical evaluation of the exact CSS, HGP, and Bivariate-Bicycle constructions~\eqref{eq:hgp-def}--\eqref{eq:bb-def} and is explicitly separate from the Lean~4 kernel-verified theorems of Section~\ref{sec:theorems}.}
 
-To illustrate the overhead advantage of positive-rate HGP and Bivariate-Bicycle qLDPC codes over planar surface codes ($\mathrm{HGP}(\mathrm{rep}_L, \mathrm{rep}_L)$, where $\mathrm{rep}_L \in \mathrm{Matrix}\,(\mathrm{Fin}\,(L-1))\,(\mathrm{Fin}\,L)\,\mathbb{F}_2$ is the bidiagonal repetition parity-check matrix with $(\mathrm{rep}_L)_{i,i} = (\mathrm{rep}_L)_{i,i+1} = 1$, giving $n = L^2 + (L-1)^2$ and $k = 1$), we evaluate exact $\mathbb{F}_2$ matrix ranks, logical dimensions $k = n - \mathrm{rk}(H_X) - \mathrm{rk}(H_Z)$, exact \emph{per-type} ($X$ or $Z$) maximum check/qubit degrees $(w_{\mathrm{exact}}, q_{\mathrm{exact}})$ (note that total $X{+}Z$ qubit degree is $2 q_{\mathrm{exact}}$ for these symmetric instances, i.e., $4$ for surface codes and $6$ for BB codes), and encoding rates $k/n$ across three families: planar surface codes ($L = 3, 5, 7, 13$), Hamming and circulant HGP codes ($\mathrm{HGP}(\texttt{hamming7H}, \texttt{hamming7H})$ and $\mathrm{HGP}(M_7, M_7)$ where $M_7$ is the $7 \times 7$ weight-3 circulant with shifts $\{0,1,3\}$ and $\dim(\ker M_7) = 3$), and the five Bivariate-Bicycle codes of Bravyi et al.~\cite{Bravyi2024Nature} (constructed from commuting shift polynomials $A(x,y), B(x,y)$ on $\mathbb{Z}_\ell \times \mathbb{Z}_m$). In particular, the $[[144, 12]]$ Gross code (per-type $w_{\mathrm{exact}} = 6$, $q_{\mathrm{exact}} = 3$, total qubit degree $6$, rate $k/n = 8.33\%$) achieves a $26.1\times$ higher encoding rate than the $[[313, 1]]$ surface code ($L = 13$, rate $0.32\%$) while remaining strictly $(6, 6)$-LDPC under Theorem~\ref{thm:bb-benchmarks}(1).
+To illustrate the overhead advantage of positive-rate HGP and Bivariate-Bicycle qLDPC codes over planar surface codes ($\mathrm{HGP}(\mathrm{rep}_L, \mathrm{rep}_L)$, where $\mathrm{rep}_L \in \mathrm{Matrix}\,(\mathrm{Fin}\,(L-1))\,(\mathrm{Fin}\,L)\,\mathbb{F}_2$ is the bidiagonal repetition parity-check matrix with $(\mathrm{rep}_L)_{i,i} = (\mathrm{rep}_L)_{i,i+1} = 1$, giving $n = L^2 + (L-1)^2$ and $k = 1$), we evaluate exact $\mathbb{F}_2$ matrix ranks, logical dimensions $k = n - \mathrm{rk}(H_X) - \mathrm{rk}(H_Z)$, exact \emph{per-type} ($X$ or $Z$) maximum check/qubit degrees $(w_{\mathrm{exact}}, q_{\mathrm{exact}})$ (note that total $X{+}Z$ qubit degree is $2 q_{\mathrm{exact}}$ for these symmetric instances, i.e., $4$ for surface codes and $6$ for BB codes), and encoding rates $k/n$ across three families: planar surface codes ($L = 3, 5, 7, 13$), Hamming and circulant HGP codes ($\mathrm{HGP}(\texttt{hamming7H}, \texttt{hamming7H})$ and $\mathrm{HGP}(M_7, M_7)$ where $M_7$ is the $7 \times 7$ weight-3 circulant with shifts $\{0,1,3\}$ and $\dim(\ker M_7) = 3$), and the five Bivariate-Bicycle codes of Bravyi et al.~\cite{Bravyi2024Nature} (constructed from commuting shift polynomials $A(x,y), B(x,y)$ on $\mathbb{Z}_\ell \times \mathbb{Z}_m$). In particular, the $[[144, 12]]$ Gross code (per-type $w_{\mathrm{exact}} = 6$, $q_{\mathrm{exact}} = 3$, total qubit degree $6$, rate $k/n = 8.33\%$) achieves a $26.1\times$ higher encoding rate than the $[[313, 1]]$ surface code ($L = 13$, rate $0.32\%$) while remaining $(6, 6)$-LDPC under Theorem~\ref{thm:bb-benchmarks}(1).
 
 \begin{table}[ht]
 \centering
@@ -299,13 +358,13 @@ BB $[[288, 12]]$ ($\ell{=}12, m{=}12$) & $288$ & $12$ & $(6, 3)$ & $(6, 6)$ & $4
 
 The Lean~4 repository is archived on GitHub at
 \begin{center}
-  \url{https://github.com/dionyziuz/quantum-tensor-qldpc-palomar}
+  \url{https://github.com/dionyziuz/quantum-tensor-qldpc}
 \end{center}
-and pinned to \texttt{leanprover/lean4:v4.35.0-rc2} (a release candidate) with Mathlib revision \texttt{065356127b\allowbreak 1dc0016f66\allowbreak b7283ce0ce\allowbreak 2c4055aa55}. Verification uses \texttt{lake build} or \texttt{lake env lean} against the pinned Mathlib dependency. The standalone proof file \texttt{Solution.lean} (145 BFS-pruned declarations) compiles cleanly under \texttt{-DwarningAsError=true} with zero errors, zero warnings, zero \texttt{sorry}, and zero linter suppressions, whereas \texttt{Challenge.lean} contains five deliberate theorem-body \texttt{sorry} placeholders and zero in definitions. Axiom auditing (\texttt{\#print axioms}) confirms that all five theorems in Table~\ref{tab:traceability} depend strictly on \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+and pinned to \texttt{leanprover/lean4:v4.35.0-rc2} (a release candidate) with Mathlib revision \texttt{065356127b\allowbreak 1dc0016f66\allowbreak b7283ce0ce\allowbreak 2c4055aa55}. Verification uses \texttt{lake build} or \texttt{lake env lean} against the pinned Mathlib dependency. The standalone proof file \texttt{Solution.lean} (151 BFS-pruned declarations) compiles cleanly under \texttt{-DwarningAsError=true} with zero errors, zero warnings, zero \texttt{sorry}, and zero linter suppressions, whereas \texttt{Challenge.lean} contains six deliberate theorem-body \texttt{sorry} placeholders and zero in definitions. Axiom auditing (\texttt{\#print axioms}) confirms that all six theorems in Table~\ref{tab:traceability} depend strictly on \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
 
 \begin{itemize}
   \item \textbf{Ancillary bundle (\texttt{anc/}):} contains \texttt{Solution.lean}, \texttt{QTEQLDPCCore.lean} (byte-identical to \texttt{Solution.lean}), \texttt{Challenge.lean}, \texttt{LICENSE}, and the pinned files \texttt{lean-toolchain}, \texttt{lakefile.toml} (targeting \texttt{Solution}), and \texttt{lake-manifest.json}.
-  \item \textbf{Palomar comparator \& disclosure:} the repository root supplies the single Palomar \texttt{comparator.json} (omitting the \texttt{structure} types \texttt{TensorNetwork} and \texttt{CSSCode} from \texttt{definition\_names} per Palomar comparator rules). Exploratory Lean proof synthesis and BFS dependency pruning were assisted by large language models within the author's human-in-the-loop proving harness, with all theorem statements verified by the Lean~4 kernel and all informal proof outlines, literature comparisons, and Section~\ref{sec:numerics} numerical benchmarks author-reviewed separately outside Lean.
+  \item \textbf{Palomar comparator \& disclosure:} the repository root supplies the single Palomar \texttt{comparator.json} (omitting the \texttt{structure} type \texttt{CSSCode} from \texttt{definition\_names} per Palomar comparator rules). Exploratory Lean proof synthesis and BFS dependency pruning were assisted by large language models within the author's human-in-the-loop proving harness, with all theorem statements verified by the Lean~4 kernel and all informal proof outlines, literature comparisons, and Section~\ref{sec:numerics} numerical benchmarks author-reviewed separately outside Lean.
 \end{itemize}
 
 \begin{thebibliography}{15}
@@ -319,6 +378,11 @@ Phys.\ Rev.\ A \textbf{54} (1996), 1098--1105, \texttt{arXiv:quant-ph/9512032}, 
 A.~Steane,
 \emph{Multiple-particle interference and quantum error correction},
 Proc.\ R.\ Soc.\ Lond.\ A \textbf{452} (1996), 2551--2577, \texttt{arXiv:quant-ph/9601029}, \texttt{doi:10.1098/rspa.1996.0136}.
+
+\bibitem{KnillLaflamme1997}
+E.~Knill and R.~Laflamme,
+\emph{Theory of quantum error-correcting codes},
+Phys.\ Rev.\ A \textbf{55} (1997), 900--911, \texttt{arXiv:quant-ph/9604034}, \texttt{doi:10.1103/PhysRevA.55.900}.
 
 \bibitem{TillichZemor2014}
 J.-P.~Tillich and G.~Z\'emor,
@@ -338,7 +402,7 @@ Nature \textbf{627} (2024), 778--782, \texttt{arXiv:2308.07915}, \texttt{doi:10.
 \bibitem{KovalevPryadko2013}
 A.~A.~Kovalev and L.~P.~Pryadko,
 \emph{Quantum Kronecker sum-product low-density parity-check codes with finite rate},
-Phys.\ Rev.\ A \textbf{88} (2013), 012311, \texttt{arXiv:1212.6703}, \texttt{doi:10.1103/PhysRevA.88.012311}.
+Phys.\ Rev.\ A \textbf{88} (2013), 012311, \texttt{arXiv:1212.6703}, \texttt{doi:10.1103/\allowbreak PhysRevA.88.012311}.
 
 \bibitem{PanteleevKalachev2022}
 P.~Panteleev and G.~Kalachev,
@@ -349,11 +413,6 @@ Proc.\ 54th Annual ACM SIGACT Symp.\ Theory of Computing (STOC 2022), pp.~375--3
 D.~Harlow,
 \emph{The Ryu--Takayanagi Formula from Quantum Error Correction},
 Commun.\ Math.\ Phys.\ \textbf{354} (2017), 865--912, \texttt{arXiv:1607.03901}, \texttt{doi:10.1007/s00220-017-2904-z}.
-
-\bibitem{PYHP2015}
-F.~Pastawski, B.~Yoshida, D.~Harlow, and J.~Preskill,
-\emph{Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence},
-JHEP \textbf{06} (2015), 149, \texttt{arXiv:1503.06237}, \texttt{doi:10.1007/JHEP06(2015)149}.
 
 \bibitem{GrasslBethPellizzari1997}
 M.~Grassl, Th.~Beth, and T.~Pellizzari,
@@ -371,15 +430,14 @@ M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao,
 \texttt{arXiv:2605.16523} (2026).
 
 \bibitem{QECLean2026}
-QECLean Contributors,
+S.~Jain, N.~Raveendran, and A.~Albarghouthi,
 \emph{QECLean: Formal Verification of Quantum Error-Correcting Codes in Lean~4},
-Open-source Lean~4 library (2026), \url{https://github.com/QECLean/QECLean}.
+\texttt{arXiv:2611.21236} (2026), \url{https://github.com/QECLean/QECLean}.
 
-\bibitem{Jongsma2026StageI}
-E.~Jongsma,
-\emph{Quantum Tensor Entropy (QTE): Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds},
-Palomar Registry entry \texttt{PALOMAR-2026-12-22-000047} (2026),
-\url{https://github.com/dionyziuz/quantum-tensor-entropy-palomar}.
+\bibitem{He2026QECert}
+QECert Authors (He et~al.),
+\emph{QECert: Formal Verification of Quantum Error-Correcting Codes in Lean~4},
+\texttt{arXiv:2611.05047} (2026).
 
 \bibitem{Jongsma2026StageIV}
 E.~Jongsma,

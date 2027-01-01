@@ -6,13 +6,10 @@
     "QTEQLDPC.hgp_qldpc_ldpc_and_kunneth_dim",
     "QTEQLDPC.bivariate_bicycle_and_hgp_benchmarks",
     "QTEQLDPC.css_erasure_recovery_and_cleaning_lemma",
-    "QTEQLDPC.css_stage4_isometry_and_stage1_tanner_bridge"
+    "QTEQLDPC.css_codespace_encoding_and_stabilizer_invariance",
+    "QTEQLDPC.css_distance_implies_knill_laflamme"
   ],
   "definition_names": [
-    "QTEQLDPC.tnCutEdges",
-    "QTEQLDPC.rtCutBond",
-    "QTEQLDPC.homologousCuts",
-    "QTEQLDPC.rtMinCutArea",
     "QTEQLDPC.IsDensityMatrix",
     "QTEQLDPC.IsIsometry",
     "QTEQLDPC.hammingWeight",
@@ -26,6 +23,7 @@
     "QTEQLDPC.cssLogicalDimZ",
     "QTEQLDPC.cssLogicalDimX",
     "QTEQLDPC.HasZDistanceAtLeast",
+    "QTEQLDPC.HasXDistanceAtLeast",
     "QTEQLDPC.binKron",
     "QTEQLDPC.binHoriz",
     "QTEQLDPC.hgpHX",
@@ -35,9 +33,9 @@
     "QTEQLDPC.rep3H",
     "QTEQLDPC.hamming7H",
     "QTEQLDPC.binSupport",
-    "QTEQLDPC.boundaryXChecks",
-    "QTEQLDPC.cssEncodeIsometry",
-    "QTEQLDPC.cssTannerNet"
+    "QTEQLDPC.pauliPhase",
+    "QTEQLDPC.pauliOp",
+    "QTEQLDPC.cssEncodeIsometry"
   ],
   "permitted_axioms": [
     "propext",

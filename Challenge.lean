@@ -4,10 +4,10 @@ public import Mathlib
 
 /-!
 # Quantum Tensor qLDPC (`QTEQLDPC`): Formalized CSS, Hypergraph-Product, and
-# Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks
-# and Stage IV Isometric Density-Matrix Encodings
+# Bivariate-Bicycle qLDPC Codes with Code-Space Isometric Encoding, Stabilizer Invariance,
+# and the Quantum Knill-Laflamme Conditions
 
-Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQLDPC`:
+Standalone Lean 4 + Mathlib formalization of 6 theorems under `namespace QTEQLDPC`:
 
 - **Theorem 3.1 (`QTEQLDPC.css_algebra_and_logical_dim_symmetry`):**
   For any finite `CSSCode n mx mz` (`H_X * H_Zᵀ = 0` over `ZMod 2`):
@@ -44,28 +44,38 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQLDP
       supporting no nontrivial element of `binKer C.HZ \ binRowSpace C.HX`, every
       `u ∈ binKer C.HX` admits an `s ∈ binRowSpace C.HZ` such that `u + s` vanishes on `A`.
   (Convention note: `HasZDistanceAtLeast` and `cssLogicalDimZ` are named after the `C.HZ`
-  parity-check kernel `binKer C.HZ / binRowSpace C.HX`; all statements hold symmetrically
-  under `HX ↔ HZ` over `ZMod 2`.)
-- **Theorem 3.5 (`QTEQLDPC.css_stage4_isometry_and_stage1_tanner_bridge`):**
-  Structural interface connecting binary CSS codes (`CSSCode`) to Stage IV (`IsIsometry`,
-  `IsDensityMatrix`) and Stage I (`TensorNetwork`, `homologousCuts`, `tnCutEdges`,
-  `rtMinCutArea`, carried forward verbatim from `PALOMAR-2026-12-22-000047`):
-  (1) For any finite `CSSCode n mx mz` and family `L : k_idx → (n → ZMod 2)` linearly
-      independent modulo `binRowSpace C.HX`, `cssEncodeIsometry C L` satisfies `IsIsometry`
-      and maps every logical `IsDensityMatrix ρ` to a physical `IsDensityMatrix` (additional
-      membership `L i ∈ binKer C.HZ` is needed if one restricts the encoded image to the `+1`
-      eigenspace of `Z`-stabilizers).
-  (2) For any 4-qubit `CSSCode (Fin 4) mx mz` and boundary region `A : Finset (Fin 4)`,
-      `(cssTannerNet C).bdry` is injective and there exists a homologous cut
-      `C_A ∈ homologousCuts (cssTannerNet C) A` on the combinatorial `X`-check Tanner graph
-      (bond dimension `2`, dummy vertex tensor `1`) with
-      `rtMinCutArea (cssTannerNet C) A ≤ (tnCutEdges (cssTannerNet C) C_A).card` and every
-      check incident to a cut edge of `C_A` belonging to `boundaryXChecks C A`.
+  parity-check kernel `binKer C.HZ / binRowSpace C.HX`, while `HasXDistanceAtLeast` and
+  `cssLogicalDimX` are named symmetrically after `binKer C.HX / binRowSpace C.HZ`; all
+  binary linear-algebra statements hold symmetrically under `HX ↔ HZ` over `ZMod 2`.)
+- **Theorem 3.5 (`QTEQLDPC.css_codespace_encoding_and_stabilizer_invariance`):**
+  For any finite `CSSCode n mx mz`, finite `k_idx`, and logical representative family
+  `L : k_idx → (n → ZMod 2)` lying in the `Z`-check kernel (`∀ i, L i ∈ binKer C.HZ`) and
+  linearly independent modulo `binRowSpace C.HX`, `V := cssEncodeIsometry C L` satisfies:
+  (1) `IsIsometry V` (Stage IV isometric encoding predicate);
+  (2) `IsDensityMatrix ρ → IsDensityMatrix (V * ρ * Vᴴ)` for every logical density matrix `ρ`;
+  (3) exact `X`-stabilizer invariance `pauliOp x 0 * V = V` for all `x ∈ binRowSpace C.HX`;
+  (4) exact `Z`-stabilizer invariance `pauliOp 0 z * V = V` for all `z ∈ binRowSpace C.HZ`.
+- **Theorem 3.6 (`QTEQLDPC.css_distance_implies_knill_laflamme`):**
+  Under the same code-space hypotheses on `(C, L)` together with CSS distance bounds
+  `HasZDistanceAtLeast C dX` and `HasXDistanceAtLeast C dZ`, with `V := cssEncodeIsometry C L`
+  and code-space projector `Pcode := V * Vᴴ`:
+  (1) Single-error Knill-Laflamme detection and orthogonality: for every Pauli operator
+      `pauliOp eX eZ` with `hammingWeight eX < dX` and `hammingWeight eZ < dZ`,
+      `Vᴴ * pauliOp eX eZ * V = c • 1` and `Pcode * pauliOp eX eZ * Pcode = c • Pcode`,
+      where `c = 1` if `eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ` and `c = 0` otherwise.
+  (2) Two-error Knill-Laflamme error-correction condition: for all Pauli errors
+      `(eX₁, eZ₁), (eX₂, eZ₂)` with `hammingWeight eX₁ + hammingWeight eX₂ < dX` and
+      `hammingWeight eZ₁ + hammingWeight eZ₂ < dZ`,
+      `Vᴴ * ((pauliOp eX₁ eZ₁)ᴴ * pauliOp eX₂ eZ₂) * V = c • 1` and
+      `Pcode * ((pauliOp eX₁ eZ₁)ᴴ * pauliOp eX₂ eZ₂) * Pcode = c • Pcode`,
+      where `c = pauliPhase eZ₁ (eX₁ + eX₂)` if `eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ`
+      and `c = 0` otherwise.
 
-Honest Attribution & Scope: Theorems 3.1-3.4 formalize foundational finite-dimensional
-binary coding-theory results (Calderbank-Shor 1996, Steane 1996, Grassl-Beth-Pellizzari 1997,
-Bravyi-Terhal 2009, Kovalev-Pryadko 2013, Tillich-Zemor 2014, Bravyi et al. 2024). Wider
-literature priority beyond the cited references is unknown and not claimed.
+Honest Attribution & Scope: Theorems 3.1-3.6 formalize foundational finite-dimensional
+quantum coding-theory results (Calderbank-Shor 1996, Steane 1996, Knill-Laflamme 1997,
+Grassl-Beth-Pellizzari 1997, Bravyi-Terhal 2009, Kovalev-Pryadko 2013, Tillich-Zemor 2014,
+Bravyi et al. 2024). Wider literature priority beyond the cited references is unknown and
+not claimed.
 -/
 
 @[expose] public section
@@ -74,35 +84,6 @@ namespace QTEQLDPC
 
 open scoped BigOperators ComplexOrder Matrix
 
-
-structure TensorNetwork (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (d : Fin 4 → ℕ) where
-  bdry : Fin 4 → V
-  src : E → V
-  dst : E → V
-  bondDim : E → ℕ
-  bondDim_pos : ∀ e, 0 < bondDim e
-  vertex : (v : V) → ((e : E) → Fin (bondDim e)) → ((s : Fin 4) → Fin (d s)) → ℂ
-  vertex_local : ∀ v α₁ α₂ x₁ x₂,
-    (∀ e, src e = v ∨ dst e = v → α₁ e = α₂ e) →
-    (∀ s, bdry s = v → x₁ s = x₂ s) →
-    vertex v α₁ x₁ = vertex v α₂ x₂
-
-def tnCutEdges {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : Finset E :=
-  Finset.univ.filter (fun e => (N.src e ∈ C ∧ N.dst e ∉ C) ∨ (N.src e ∉ C ∧ N.dst e ∈ C))
-
-def rtCutBond {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : ℕ :=
-  ∏ e ∈ tnCutEdges N C, N.bondDim e
-
-def homologousCuts {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : Set (Finset V) :=
-  { C : Finset V | ∀ s : Fin 4, N.bdry s ∈ C ↔ s ∈ L }
-
-noncomputable def rtMinCutArea {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : ℝ :=
-  sInf ((fun C => Real.log (rtCutBond N C : ℝ) / Real.log 2) '' homologousCuts N L)
 
 def IsDensityMatrix {n : Type*} [Fintype n] (ρ : Matrix n n ℂ) : Prop :=
   ρ.IsHermitian ∧
@@ -164,6 +145,11 @@ def HasZDistanceAtLeast {n mx mz : Type*}
     (C : CSSCode n mx mz) (d : ℕ) : Prop :=
   ∀ v : n → ZMod 2, v ∈ binKer C.HZ → v ∉ binRowSpace C.HX → d ≤ hammingWeight v
 
+def HasXDistanceAtLeast {n mx mz : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    (C : CSSCode n mx mz) (d : ℕ) : Prop :=
+  ∀ v : n → ZMod 2, v ∈ binKer C.HX → v ∉ binRowSpace C.HZ → d ≤ hammingWeight v
+
 def binKron {m₁ n₁ m₂ n₂ : Type*}
     (A : Matrix m₁ n₁ (ZMod 2)) (B : Matrix m₂ n₂ (ZMod 2)) :
     Matrix (m₁ × m₂) (n₁ × n₂) (ZMod 2) :=
@@ -204,12 +190,13 @@ def hamming7H : Matrix (Fin 3) (Fin 7) (ZMod 2) :=
 def binSupport {n : Type*} [Fintype n] (v : n → ZMod 2) : Finset n :=
   Finset.univ.filter (fun i => v i ≠ 0)
 
-noncomputable def boundaryXChecks {n mx mz : Type*}
-    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-    (C : CSSCode n mx mz) (A : Finset n) : Finset mx :=
-  open Classical in
-  Finset.univ.filter (fun i =>
-    (∃ j ∈ A, C.HX i j ≠ 0) ∧ (∃ j ∉ A, C.HX i j ≠ 0))
+def pauliPhase {n : Type*} [Fintype n] (z x : n → ZMod 2) : ℂ :=
+  if dotProduct z x = 0 then 1 else -1
+
+def pauliOp {n : Type*} [Fintype n] [DecidableEq n]
+    (eX eZ : n → ZMod 2) : Matrix (n → ZMod 2) (n → ZMod 2) ℂ :=
+  Matrix.of fun x y =>
+    if x = y + eX then pauliPhase eZ y else 0
 
 noncomputable def cssEncodeIsometry {n mx mz k_idx : Type*}
     [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
@@ -222,17 +209,6 @@ noncomputable def cssEncodeIsometry {n mx mz k_idx : Type*}
     if x - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX then
       ((Real.sqrt (SX.card : ℝ))⁻¹ : ℂ)
     else 0
-
-def cssTannerNet {mx mz : Type*} [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) :
-    TensorNetwork (Fin 4 ⊕ mx) {e : Fin 4 × mx // C.HX e.2 e.1 ≠ 0} (fun _ => 2) where
-  bdry := Sum.inl
-  src e := Sum.inl e.1.1
-  dst e := Sum.inr e.1.2
-  bondDim _ := 2
-  bondDim_pos _ := by norm_num
-  vertex _ _ _ := 1
-  vertex_local _ _ _ _ _ _ _ := rfl
 
 theorem css_algebra_and_logical_dim_symmetry :
     ∀ {n mx mz : Type}
@@ -301,24 +277,52 @@ theorem css_erasure_recovery_and_cleaning_lemma :
           ∃ s ∈ binRowSpace C.HZ, ∀ j ∈ A, (u + s) j = 0) := by
   sorry
 
-theorem css_stage4_isometry_and_stage1_tanner_bridge :
-    (∀ {n mx mz k_idx : Type}
-        [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-        [Fintype k_idx] [DecidableEq k_idx]
-        (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
-        (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
-        IsIsometry (cssEncodeIsometry C L) ∧
-        ∀ ρ : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ,
-          IsDensityMatrix ρ →
-          IsDensityMatrix
-            (cssEncodeIsometry C L * ρ * (cssEncodeIsometry C L).conjTranspose)) ∧
-    (∀ {mx mz : Type} [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-        (C : CSSCode (Fin 4) mx mz) (A : Finset (Fin 4)),
-        Function.Injective (cssTannerNet C).bdry ∧
-        ∃ C_A : Finset (Fin 4 ⊕ mx),
-          C_A ∈ homologousCuts (cssTannerNet C) A ∧
-          rtMinCutArea (cssTannerNet C) A ≤ ((tnCutEdges (cssTannerNet C) C_A).card : ℝ) ∧
-          ∀ e ∈ tnCutEdges (cssTannerNet C) C_A, e.1.2 ∈ boundaryXChecks C A) := by
+theorem css_codespace_encoding_and_stabilizer_invariance :
+    ∀ {n mx mz k_idx : Type}
+      [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+      [Fintype k_idx] [DecidableEq k_idx]
+      (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
+      (∀ i : k_idx, L i ∈ binKer C.HZ) →
+      (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
+      let V := cssEncodeIsometry C L
+      IsIsometry V ∧
+      (∀ ρ : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ,
+        IsDensityMatrix ρ → IsDensityMatrix (V * ρ * V.conjTranspose)) ∧
+      (∀ x ∈ binRowSpace C.HX, pauliOp x 0 * V = V) ∧
+      (∀ z ∈ binRowSpace C.HZ, pauliOp 0 z * V = V) := by
+  sorry
+
+theorem css_distance_implies_knill_laflamme :
+    ∀ {n mx mz k_idx : Type}
+      [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+      [Fintype k_idx] [DecidableEq k_idx]
+      (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
+      (∀ i : k_idx, L i ∈ binKer C.HZ) →
+      (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
+      ∀ (dX dZ : ℕ),
+        HasZDistanceAtLeast C dX →
+        HasXDistanceAtLeast C dZ →
+        let V := cssEncodeIsometry C L
+        let Pcode := V * V.conjTranspose
+        (∀ eX eZ : n → ZMod 2,
+          hammingWeight eX < dX → hammingWeight eZ < dZ →
+          (open Classical in
+            let c : ℂ := if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then 1 else 0
+            V.conjTranspose * pauliOp eX eZ * V =
+              c • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) ∧
+            Pcode * pauliOp eX eZ * Pcode = c • Pcode)) ∧
+        (∀ eX₁ eZ₁ eX₂ eZ₂ : n → ZMod 2,
+          hammingWeight eX₁ + hammingWeight eX₂ < dX →
+          hammingWeight eZ₁ + hammingWeight eZ₂ < dZ →
+          (open Classical in
+            let c : ℂ :=
+              if eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ then
+                pauliPhase eZ₁ (eX₁ + eX₂)
+              else 0
+            V.conjTranspose * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * V =
+              c • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) ∧
+            Pcode * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * Pcode =
+              c • Pcode)) := by
   sorry
 
 

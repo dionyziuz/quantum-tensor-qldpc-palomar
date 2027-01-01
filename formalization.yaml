@@ -2,17 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks and Stage IV Isometric Density-Matrix Encodings"
+  name: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with Code-Space Isometric Encoding, Stabilizer Invariance, and the Quantum Knill-Laflamme Conditions"
   description: >-
-    A self-contained Lean 4 and Mathlib formalization of 5 public theorems under namespace QTEQLDPC
+    A self-contained Lean 4 and Mathlib formalization of 6 public theorems under namespace QTEQLDPC
     unifying finite-dimensional binary CSS codes (H_X * H_Z^T = 0 over ZMod 2), Tillich-Zemor
     Hypergraph-Product (HGP) qLDPC codes, general commuting-matrix two-block (generalized /
     Bivariate-Bicycle) CSS architectures, exact CSS erasure recovery and the Bravyi-Terhal CSS
-    Cleaning Lemma, and a formal structural interface to Stage IV isometric density-matrix
-    encodings (IsIsometry, IsDensityMatrix) and Stage I 4-boundary tensor-network min-cut
-    geometry (TensorNetwork, homologousCuts, tnCutEdges, rtMinCutArea). Built directly on Mathlib
-    linear algebra over ZMod 2 and complex matrices with zero custom axioms, zero external Lean
-    dependencies beyond Mathlib, and zero linter suppressions under -DwarningAsError=true:
+    Cleaning Lemma, code-space isometric encoding with exact X/Z stabilizer invariance (reusing
+    Stage IV predicates IsIsometry and IsDensityMatrix), and the quantum Knill-Laflamme
+    error-detection and error-correction conditions derived directly from binary CSS distances.
+    Built directly on Mathlib linear algebra over ZMod 2 and complex matrices with zero custom
+    axioms, zero external Lean dependencies beyond Mathlib, and zero linter suppressions under
+    -DwarningAsError=true:
     (Theorem 3.1) For any finite CSSCode n mx mz: binRowSpace C.HX <= binKer C.HZ,
     binRowSpace C.HZ <= binKer C.HX, binRank C.HX + binRank C.HZ <= Fintype.card n,
     cssLogicalDimZ C = Fintype.card n - binRank C.HX - binRank C.HZ, and
@@ -35,16 +36,27 @@ project:
     (Theorem 3.4) For any finite CSSCode n mx mz: (1) exact CSS erasure recovery: if
     HasZDistanceAtLeast C d and E.card < d, then any e1, e2 supported in E with identical HZ-syndrome
     satisfy e1 - e2 in binRowSpace C.HX; (2) Bravyi-Terhal CSS Cleaning Lemma: for any A : Finset n
-    supporting no nontrivial Z-logical operator (forall v in binKer C.HZ, binSupport v <= A ->
-    v in binRowSpace C.HX), every u in binKer C.HX admits s in binRowSpace C.HZ such that u + s
-    vanishes on A.
-    (Theorem 3.5) (1) Stage IV bridge: for any finite CSSCode n mx mz and family L : k_idx -> (n -> ZMod 2)
-    linearly independent modulo binRowSpace C.HX, cssEncodeIsometry C L satisfies IsIsometry and
-    maps every logical IsDensityMatrix rho to a physical IsDensityMatrix (V * rho * V^H);
-    (2) Stage I bridge: for any 4-qubit CSSCode (Fin 4) mx mz and boundary region A : Finset (Fin 4),
-    (cssTannerNet C).bdry is injective and there exists C_A in homologousCuts (cssTannerNet C) A
-    with rtMinCutArea (cssTannerNet C) A <= (tnCutEdges (cssTannerNet C) C_A).card and every cut
-    edge incident check in boundaryXChecks C A.
+    supporting no nontrivial element of binKer C.HZ \ binRowSpace C.HX (undetectable X-type logical
+    operator: forall v in binKer C.HZ, binSupport v <= A -> v in binRowSpace C.HX), every u in
+    binKer C.HX admits s in binRowSpace C.HZ such that u + s vanishes on A.
+    (Theorem 3.5) For any finite CSSCode n mx mz, finite k_idx, and logical representative family
+    L : k_idx -> (n -> ZMod 2) lying in binKer C.HZ (forall i, L i in binKer C.HZ) and linearly
+    independent modulo binRowSpace C.HX (forall l, sum i, l i * L i in binRowSpace C.HX -> l = 0),
+    V := cssEncodeIsometry C L satisfies IsIsometry V, maps every logical IsDensityMatrix rho to
+    IsDensityMatrix (V * rho * V^H), and satisfies exact X- and Z-stabilizer invariance:
+    pauliOp x 0 * V = V for all x in binRowSpace C.HX and pauliOp 0 z * V = V for all z in
+    binRowSpace C.HZ.
+    (Theorem 3.6) Under the same code-space hypotheses on (C, L) together with CSS distance bounds
+    HasZDistanceAtLeast C dX and HasXDistanceAtLeast C dZ, with V := cssEncodeIsometry C L and
+    Pcode := V * V^H: (1) for every Pauli error (eX, eZ) with hammingWeight eX < dX and
+    hammingWeight eZ < dZ, V^H * pauliOp eX eZ * V = c * 1 and Pcode * pauliOp eX eZ * Pcode = c * Pcode
+    where c = 1 if eX in binRowSpace C.HX and eZ in binRowSpace C.HZ, and c = 0 otherwise;
+    (2) for all two-error pairs (eX1, eZ1), (eX2, eZ2) with hammingWeight eX1 + hammingWeight eX2 < dX
+    and hammingWeight eZ1 + hammingWeight eZ2 < dZ,
+    V^H * ((pauliOp eX1 eZ1)^H * pauliOp eX2 eZ2) * V = c * 1 and
+    Pcode * ((pauliOp eX1 eZ1)^H * pauliOp eX2 eZ2) * Pcode = c * Pcode
+    where c = pauliPhase eZ1 (eX1 + eX2) if eX1 + eX2 in binRowSpace C.HX and
+    eZ1 + eZ2 in binRowSpace C.HZ, and c = 0 otherwise.
     Asymptotic minimum-distance lower bounds (Omega(sqrt(n)) or Omega(n)), fault-tolerant decoding
     algorithms, and infinite-dimensional operator algebras remain outside the scope of this work.
   authors:
@@ -58,42 +70,32 @@ classification:
   msc2020: ["81P70", "81P73", "94B05", "68V20"]
 
 sources:
-  - title: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with a Structural Interface to Stage I Tensor Networks and Stage IV Isometric Density-Matrix Encodings in Lean 4"
+  - title: "Quantum Tensor qLDPC: Formalized CSS, Hypergraph-Product, and Bivariate-Bicycle qLDPC Codes with Code-Space Isometric Encoding, Stabilizer Invariance, and the Quantum Knill-Laflamme Conditions in Lean 4"
     authors:
       - "Edwin Jongsma"
-    id: "https://github.com/dionyziuz/quantum-tensor-qldpc-palomar"
+    id: "https://github.com/dionyziuz/quantum-tensor-qldpc"
     type: "paper"
     relationship: "formalizes"
     note: >-
       Standalone Lean 4 + Mathlib formalization and companion manuscript (paper/main.tex) proving
-      5 headline theorems under namespace QTEQLDPC.
-      Formalized foundational baselines from prior quantum coding theory and holographic QEC
-      literature: Theorems 3.1-3.4 formalize finite-dimensional CSS algebra and logical dimension
-      symmetry (Calderbank-Shor 1996, Steane 1996), Tillich-Zemor Hypergraph-Product CSS
-      orthogonality, LDPC degree bounds, and Kunneth logical dimension (Tillich-Zemor 2014),
-      commuting-matrix generalized / Bivariate-Bicycle CSS orthogonality and LDPC degree bounds
-      (Kovalev-Pryadko 2013; Bravyi et al. 2024), exact CSS erasure recovery
-      (Grassl-Beth-Pellizzari 1997), and the Bravyi-Terhal CSS Cleaning Lemma (Bravyi-Terhal 2009).
-      Program-specific formal synthesis (Theorem 3.5 and certified concrete benchmarks in Theorem
-      3.3(2)-(3)): unified Lean 4 + Mathlib kernel verification connecting binary CSS coset-superposition
-      encoding isometries directly to Stage IV density-matrix predicates (IsIsometry, IsDensityMatrix)
-      and mapping 4-qubit CSS X-check Tanner graphs directly to verbatim Stage I tensor-network
-      min-cut definitions (TensorNetwork, homologousCuts, tnCutEdges, rtMinCutArea), together with
-      kernel-checked [[13,1]] and [[58,16]] HGP benchmarks. Companion Section 4 numerical benchmarks
-      (GF(2) rank and encoding-rate comparison across HGP surface codes and Bivariate-Bicycle codes)
-      are explicitly separated from the Lean-checked theorems.
+      6 headline theorems under namespace QTEQLDPC.
+      Formalized foundational baselines from prior quantum coding theory literature: Theorems 3.1-3.6
+      formalize finite-dimensional CSS algebra and logical dimension symmetry (Calderbank-Shor 1996,
+      Steane 1996), Tillich-Zemor Hypergraph-Product CSS orthogonality, LDPC degree bounds, and
+      Kunneth logical dimension (Tillich-Zemor 2014), commuting-matrix generalized / Bivariate-Bicycle
+      CSS orthogonality and LDPC degree bounds (Kovalev-Pryadko 2013; Bravyi et al. 2024), exact CSS
+      erasure recovery (Grassl-Beth-Pellizzari 1997), the Bravyi-Terhal CSS Cleaning Lemma
+      (Bravyi-Terhal 2009), and the CSS code-space isometric encoding, X/Z stabilizer invariance,
+      and quantum Knill-Laflamme error-detection/correction theorem (Calderbank-Shor 1996,
+      Steane 1996, Knill-Laflamme 1997).
+      Program-specific formal synthesis: unified standalone Mathlib-only Lean 4 kernel verification
+      bridging binary ZMod 2 CSS algebra and distance bounds directly to complex Hilbert-space
+      Pauli operators, Stage IV density-matrix predicates (IsIsometry, IsDensityMatrix), and the
+      exact single-error and two-error Knill-Laflamme matrix equations, together with kernel-checked
+      [[13, 1]] and [[58, 16]] HGP benchmarks (Theorem 3.3(2)-(3)). Companion Section 4 numerical
+      benchmarks (GF(2) rank and encoding-rate comparison across HGP surface codes and
+      Bivariate-Bicycle codes) are explicitly separated from the Lean-checked theorems.
       Wider literature priority beyond the cited references is unknown and not claimed.
-  - title: "Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds"
-    authors:
-      - "Edwin Jongsma"
-    id: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Stage I companion formalization (PALOMAR-2026-12-22-000047, commit
-      de163f2593325ae6d62fc316086f943b9d69679f) introducing 5 verbatim Stage I tensor-network
-      declarations (TensorNetwork, tnCutEdges, rtCutBond, homologousCuts, rtMinCutArea) carried
-      forward verbatim in Theorem 3.5(2).
   - title: "Contracted Holographic Tensor Networks, Exact Harlow Quantum Error Correction, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem in Lean 4"
     authors:
       - "Edwin Jongsma"
@@ -103,8 +105,7 @@ sources:
     note: >-
       Companion Stage IV formalization (quantum-tensor-qec-palomar, commit
       988866ef45f854968242ed8017cc3c8a6e3a1ca4) introducing the verbatim finite-dimensional
-      quantum information predicates IsDensityMatrix and IsIsometry carried forward in
-      Theorem 3.5(1).
+      quantum information predicates IsDensityMatrix and IsIsometry carried forward in Theorem 3.5.
   - title: "Good quantum error-correcting codes exist"
     authors:
       - "A. R. Calderbank"
@@ -113,8 +114,9 @@ sources:
     type: "paper"
     relationship: "independently-proves"
     note: >-
-      Introduces the CSS (Calderbank-Shor-Steane) construction over F_2 formalized in Theorem 3.1
-      and the CSS coset-superposition encoding formalized in Theorem 3.5(1).
+      Introduces the CSS (Calderbank-Shor-Steane) construction over F_2 formalized in Theorem 3.1,
+      the CSS coset-superposition encoding and stabilizer invariance formalized in Theorem 3.5, and
+      CSS Pauli error correction formalized in Theorem 3.6.
   - title: "Multiple-particle interference and quantum error correction"
     authors:
       - "Andrew Steane"
@@ -122,8 +124,19 @@ sources:
     type: "paper"
     relationship: "independently-proves"
     note: >-
-      Co-introduces CSS quantum error-correcting codes and binary parity-check orthogonality
-      formalized in Theorem 3.1 and Theorem 3.5(1).
+      Co-introduces CSS quantum error-correcting codes, binary parity-check orthogonality, and
+      coset-superposition code states formalized in Theorems 3.1, 3.5, and 3.6.
+  - title: "Theory of quantum error-correcting codes"
+    authors:
+      - "Emanuel Knill"
+      - "Raymond Laflamme"
+    id: "https://doi.org/10.1103/PhysRevA.55.900"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes the Knill-Laflamme necessary and sufficient matrix conditions P E_a^dagger E_b P =
+      c_{ab} P for quantum error-correcting codes, derived directly from binary CSS distances in
+      Theorem 3.6.
   - title: "Quantum LDPC Codes With Positive Rate and Minimum Distance Proportional to the Square Root of the Blocklength"
     authors:
       - "Jean-Pierre Tillich"
@@ -187,29 +200,7 @@ sources:
     relationship: "background"
     note: >-
       Holographic quantum error correction context motivating the isometric density-matrix encoding
-      bridge of Theorem 3.5(1).
-  - title: "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence"
-    authors:
-      - "Fernando Pastawski"
-      - "Beni Yoshida"
-      - "Daniel Harlow"
-      - "John Preskill"
-    id: "https://arxiv.org/abs/1503.06237"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Holographic tensor-network QEC context motivating the Stage I Tanner-graph min-cut bridge of
-      Theorem 3.5(2).
-
-related_formalizations:
-  - id: "PALOMAR-2026-12-22-000047"
-    url: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
-    commit: "de163f2593325ae6d62fc316086f943b9d69679f"
-    license: "MIT"
-    relationship: "adapts"
-    note: >-
-      Carries forward 5 verbatim Stage I tensor-network declarations (TensorNetwork, tnCutEdges,
-      rtCutBond, homologousCuts, rtMinCutArea) used in Theorem 3.5(2).
+      predicates of Theorem 3.5.
 
 toolchain:
   prover: "lean4"
@@ -228,8 +219,8 @@ status:
     - "Quot.sound"
     - "Classical.choice"
   scope: >-
-    All 5 public theorems in comparator.json (Theorems 3.1-3.5) are completely proved in
-    Solution.lean with 0 sorry (5 deliberate theorem-body sorry placeholders in Challenge.lean,
+    All 6 public theorems in comparator.json (Theorems 3.1-3.6) are completely proved in
+    Solution.lean with 0 sorry (6 deliberate theorem-body sorry placeholders in Challenge.lean,
     0 sorry in definitions), 0 errors, 0 warnings under -DwarningAsError=true with zero linter
     suppressions, and only Lean's three standard core axioms [propext, Quot.sound, Classical.choice].
     Companion Section 4 numerical benchmarks (GF(2) rank and encoding-rate comparison across HGP
@@ -250,14 +241,14 @@ automation:
         hardware: "local workstation and API inference"
       prompting_notes: >-
         Multi-stage human-guided theorem-proving loop with Python GF(2) cross-checks, BFS
-        dependency pruning (145 declarations), and zero-warning compilation under
+        dependency pruning (151 declarations), and zero-warning compilation under
         -DwarningAsError=true with zero linter suppressions.
     - method: "manual"
       models: []
       framework: "n/a"
       tool_setup: >-
-        Human problem formulation, mathematical audit of all 5 theorem statements, 29 definitions,
-        and 2 structures, scope boundary specification, literature attribution, and standalone
+        Human problem formulation, mathematical audit of all 6 theorem statements, 26 definitions,
+        and 1 structure, scope boundary specification, literature attribution, and standalone
         Challenge/Solution packaging.
       cost:
         wall_time: "not tracked"
@@ -266,28 +257,25 @@ automation:
       prompting_notes: "n/a"
   spend_usd: "not tracked"
   notes: >-
-    All 5 public theorems in Solution.lean were machine-checked by the Lean 4 kernel
+    All 6 public theorems in Solution.lean were machine-checked by the Lean 4 kernel
     (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true with zero
     linter suppressions, standard axioms only).
 
 fidelity:
   divergences: >-
-    All 5 theorems are formulated directly in Mathlib using finite binary matrices over ZMod 2
-    (Matrix m n (ZMod 2)), finite-dimensional complex matrices (Matrix n n Complex), and finite
-    4-boundary tensor networks (TensorNetwork). In Theorem 3.3(2)-(3), IsLDPC C3 4 4 and
-    IsLDPC C7 8 8 certify the general HGP degree upper bounds (the exact per-type maximum check/qubit
-    degrees are (4, 2) for HGP(rep3H, rep3H) and (7, 4) for HGP(hamming7H, hamming7H)). In
-    Theorem 3.4, HasZDistanceAtLeast and cssLogicalDimZ are named after the C.HZ parity-check
-    kernel binKer C.HZ / binRowSpace C.HX (whereas under the Theorem 3.5(1) convention where
-    binRowSpace C.HX is the X-stabilizer group, H_Z checks detect X-errors; all Lean theorems hold
-    identically by HX <-> HZ symmetry over ZMod 2). In Theorem 3.5(1), cssEncodeIsometry C L
-    requires only linear independence of L modulo binRowSpace C.HX (without requiring L i in
-    binKer C.HZ or k_idx <= cssLogicalDimZ C, which are additionally needed for the encoded image
-    to lie in the +1 eigenspace of Z-stabilizers). In Theorem 3.5(2), cssTannerNet C models the
-    combinatorial 4-qubit (Fin 4) X-check Tanner incidence graph with bond dimension 2 and dummy
-    constant vertex tensor 1, providing a valid homologous cut upper bound (not always minimal)
-    rather than a nontrivial contracted quantum state. Asymptotic minimum-distance bounds, decoding
-    algorithms, and infinite-dimensional operator algebras remain outside the scope of this work.
+    All 6 theorems are formulated directly in Mathlib using finite binary matrices over ZMod 2
+    (Matrix m n (ZMod 2)) and finite-dimensional complex matrices (Matrix n n Complex). In Theorem
+    3.3(2)-(3), IsLDPC C3 4 4 and IsLDPC C7 8 8 certify the general HGP degree upper bounds (the
+    exact per-type maximum check/qubit degrees are (4, 2) for HGP(rep3H, rep3H) and (7, 4) for
+    HGP(hamming7H, hamming7H)). In Theorems 3.4 and 3.6, HasZDistanceAtLeast and cssLogicalDimZ are
+    named after the C.HZ parity-check kernel binKer C.HZ / binRowSpace C.HX (bounding the minimum
+    weight of undetectable X-type Pauli errors eX), while HasXDistanceAtLeast and cssLogicalDimX are
+    named symmetrically after binKer C.HX / binRowSpace C.HZ (bounding the minimum weight of
+    undetectable Z-type Pauli errors eZ). In Theorems 3.5-3.6, pauliOp eX eZ represents the exact
+    n-qubit Pauli operator X(eX) Z(eZ) (bit-flip y -> y + eX with phase (-1)^<eZ, y>) up to global
+    i-factors, which suffices for all stabilizer invariance and Knill-Laflamme orthogonality/scalar
+    conditions on CSS codes. Asymptotic minimum-distance bounds, fault-tolerant decoding algorithms,
+    and infinite-dimensional operator algebras remain outside the scope of this work.
 
 alignment:
   namespace: "QTEQLDPC"
@@ -336,31 +324,49 @@ alignment:
         (1) Exact CSS erasure recovery: for all d : Nat and E : Finset n with HasZDistanceAtLeast C d
         and E.card < d, any e1, e2 : n -> ZMod 2 with binSupport e1 <= E, binSupport e2 <= E, and
         C.HZ.mulVec e1 = C.HZ.mulVec e2 satisfy e1 - e2 in binRowSpace C.HX.
-        (2) Bravyi-Terhal CSS Cleaning Lemma: for any A : Finset n supporting no nontrivial Z-logical
-        operator (forall v in binKer C.HZ, binSupport v <= A -> v in binRowSpace C.HX), every
-        u in binKer C.HX admits s in binRowSpace C.HZ such that forall j in A, (u + s) j = 0.
+        (2) Bravyi-Terhal CSS Cleaning Lemma: for any A : Finset n supporting no nontrivial element
+        of binKer C.HZ \ binRowSpace C.HX (undetectable X-type logical operator: forall v in
+        binKer C.HZ, binSupport v <= A -> v in binRowSpace C.HX), every u in binKer C.HX admits s
+        in binRowSpace C.HZ such that forall j in A, (u + s) j = 0.
     - source: "Theorem 3.5"
-      lean: "QTEQLDPC.css_stage4_isometry_and_stage1_tanner_bridge"
+      lean: "QTEQLDPC.css_codespace_encoding_and_stabilizer_invariance"
       module: "Challenge"
       status: "proved"
       note: >-
-        (1) Stage IV bridge: for any finite CSSCode n mx mz, finite k_idx, and family
-        L : k_idx -> (n -> ZMod 2) linearly independent modulo binRowSpace C.HX (forall l,
-        sum i, l i * L i in binRowSpace C.HX -> l = 0), IsIsometry (cssEncodeIsometry C L) and
-        for every logical density matrix rho (IsDensityMatrix rho),
-        IsDensityMatrix (cssEncodeIsometry C L * rho * (cssEncodeIsometry C L)^H).
-        (2) Stage I bridge: for any 4-qubit CSSCode (Fin 4) mx mz and boundary region A : Finset (Fin 4),
-        Function.Injective (cssTannerNet C).bdry and there exists C_A in homologousCuts (cssTannerNet C) A
-        with rtMinCutArea (cssTannerNet C) A <= (tnCutEdges (cssTannerNet C) C_A).card and every cut
-        edge e in tnCutEdges (cssTannerNet C) C_A satisfying e.1.2 in boundaryXChecks C A.
+        For any finite CSSCode n mx mz, finite k_idx, and logical representative family
+        L : k_idx -> (n -> ZMod 2) satisfying (forall i, L i in binKer C.HZ) and linear independence
+        modulo binRowSpace C.HX (forall l, sum i, l i * L i in binRowSpace C.HX -> l = 0),
+        V := cssEncodeIsometry C L satisfies: (1) IsIsometry V; (2) for every logical density matrix
+        rho (IsDensityMatrix rho), IsDensityMatrix (V * rho * V^H); (3) exact X-stabilizer invariance
+        pauliOp x 0 * V = V for all x in binRowSpace C.HX; and (4) exact Z-stabilizer invariance
+        pauliOp 0 z * V = V for all z in binRowSpace C.HZ.
+    - source: "Theorem 3.6"
+      lean: "QTEQLDPC.css_distance_implies_knill_laflamme"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        For any finite CSSCode n mx mz, finite k_idx, logical representative family L : k_idx ->
+        (n -> ZMod 2) with (forall i, L i in binKer C.HZ) and (forall l, sum i, l i * L i in
+        binRowSpace C.HX -> l = 0), and distances dX, dZ : Nat with HasZDistanceAtLeast C dX and
+        HasXDistanceAtLeast C dZ, setting V := cssEncodeIsometry C L and Pcode := V * V^H:
+        (1) Single-error Knill-Laflamme condition: for all eX, eZ with hammingWeight eX < dX and
+        hammingWeight eZ < dZ, V^H * pauliOp eX eZ * V = c * 1 and
+        Pcode * pauliOp eX eZ * Pcode = c * Pcode where c = 1 if eX in binRowSpace C.HX and
+        eZ in binRowSpace C.HZ, and c = 0 otherwise.
+        (2) Two-error Knill-Laflamme error-correction condition: for all eX1, eZ1, eX2, eZ2 with
+        hammingWeight eX1 + hammingWeight eX2 < dX and hammingWeight eZ1 + hammingWeight eZ2 < dZ,
+        V^H * ((pauliOp eX1 eZ1)^H * pauliOp eX2 eZ2) * V = c * 1 and
+        Pcode * ((pauliOp eX1 eZ1)^H * pauliOp eX2 eZ2) * Pcode = c * Pcode where
+        c = pauliPhase eZ1 (eX1 + eX2) if eX1 + eX2 in binRowSpace C.HX and
+        eZ1 + eZ2 in binRowSpace C.HZ, and c = 0 otherwise.
 
 review:
   status: "self-assessed"
   notes: >-
-    Self-assessed provenance: (a) author manual audit of Challenge.lean (all 5 public theorem
-    statements, 29 definitions, 2 structures, and types; 5 deliberate theorem-body sorry placeholders,
+    Self-assessed provenance: (a) author manual audit of Challenge.lean (all 6 public theorem
+    statements, 26 definitions, 1 structure, and types; 6 deliberate theorem-body sorry placeholders,
     0 sorry in definitions); (b) Lean 4 kernel audit of Solution.lean (0 sorry,
-    -DwarningAsError=true with zero linter suppressions, BFS-pruned 145 declarations, standard
+    -DwarningAsError=true with zero linter suppressions, BFS-pruned 151 declarations, standard
     axioms [propext, Classical.choice, Quot.sound] only); and (c) local automated LLM-assisted
     science_checker verification passes on metadata, Lean packaging, and companion manuscript.
     Informal proof outlines, literature comparisons, and Section 4 numerical benchmarks were

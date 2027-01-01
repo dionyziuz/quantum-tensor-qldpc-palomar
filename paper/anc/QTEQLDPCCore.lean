@@ -4,10 +4,9 @@ public import Mathlib
 
 /-!
 MIT License — Copyright (c) 2026 Edwin Jongsma.
-Standalone Lean 4 + Mathlib proofs for `namespace QTEQLDPC` (145 BFS-pruned declarations).
-Carries forward verbatim Stage I tensor-network declarations (`TensorNetwork`, `tnCutEdges`,
-`rtCutBond`, `homologousCuts`, `rtMinCutArea`; `PALOMAR-2026-12-22-000047`) and Stage IV
-density-matrix/isometry predicates (`IsDensityMatrix`, `IsIsometry`).
+Standalone Lean 4 + Mathlib proofs for `namespace QTEQLDPC`.
+Carries forward verbatim Stage IV density-matrix/isometry predicates
+(`IsDensityMatrix`, `IsIsometry`).
 -/
 
 @[expose] public section
@@ -16,35 +15,6 @@ namespace QTEQLDPC
 
 open scoped BigOperators ComplexOrder Matrix
 
-
-structure TensorNetwork (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (d : Fin 4 → ℕ) where
-  bdry : Fin 4 → V
-  src : E → V
-  dst : E → V
-  bondDim : E → ℕ
-  bondDim_pos : ∀ e, 0 < bondDim e
-  vertex : (v : V) → ((e : E) → Fin (bondDim e)) → ((s : Fin 4) → Fin (d s)) → ℂ
-  vertex_local : ∀ v α₁ α₂ x₁ x₂,
-    (∀ e, src e = v ∨ dst e = v → α₁ e = α₂ e) →
-    (∀ s, bdry s = v → x₁ s = x₂ s) →
-    vertex v α₁ x₁ = vertex v α₂ x₂
-
-def tnCutEdges {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : Finset E :=
-  Finset.univ.filter (fun e => (N.src e ∈ C ∧ N.dst e ∉ C) ∨ (N.src e ∉ C ∧ N.dst e ∈ C))
-
-def rtCutBond {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : ℕ :=
-  ∏ e ∈ tnCutEdges N C, N.bondDim e
-
-def homologousCuts {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : Set (Finset V) :=
-  { C : Finset V | ∀ s : Fin 4, N.bdry s ∈ C ↔ s ∈ L }
-
-noncomputable def rtMinCutArea {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : ℝ :=
-  sInf ((fun C => Real.log (rtCutBond N C : ℝ) / Real.log 2) '' homologousCuts N L)
 
 def IsDensityMatrix {n : Type*} [Fintype n] (ρ : Matrix n n ℂ) : Prop :=
   ρ.IsHermitian ∧
@@ -106,6 +76,11 @@ def HasZDistanceAtLeast {n mx mz : Type*}
     (C : CSSCode n mx mz) (d : ℕ) : Prop :=
   ∀ v : n → ZMod 2, v ∈ binKer C.HZ → v ∉ binRowSpace C.HX → d ≤ hammingWeight v
 
+def HasXDistanceAtLeast {n mx mz : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    (C : CSSCode n mx mz) (d : ℕ) : Prop :=
+  ∀ v : n → ZMod 2, v ∈ binKer C.HX → v ∉ binRowSpace C.HZ → d ≤ hammingWeight v
+
 def binKron {m₁ n₁ m₂ n₂ : Type*}
     (A : Matrix m₁ n₁ (ZMod 2)) (B : Matrix m₂ n₂ (ZMod 2)) :
     Matrix (m₁ × m₂) (n₁ × n₂) (ZMod 2) :=
@@ -146,12 +121,13 @@ def hamming7H : Matrix (Fin 3) (Fin 7) (ZMod 2) :=
 def binSupport {n : Type*} [Fintype n] (v : n → ZMod 2) : Finset n :=
   Finset.univ.filter (fun i => v i ≠ 0)
 
-noncomputable def boundaryXChecks {n mx mz : Type*}
-    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-    (C : CSSCode n mx mz) (A : Finset n) : Finset mx :=
-  open Classical in
-  Finset.univ.filter (fun i =>
-    (∃ j ∈ A, C.HX i j ≠ 0) ∧ (∃ j ∉ A, C.HX i j ≠ 0))
+def pauliPhase {n : Type*} [Fintype n] (z x : n → ZMod 2) : ℂ :=
+  if dotProduct z x = 0 then 1 else -1
+
+def pauliOp {n : Type*} [Fintype n] [DecidableEq n]
+    (eX eZ : n → ZMod 2) : Matrix (n → ZMod 2) (n → ZMod 2) ℂ :=
+  Matrix.of fun x y =>
+    if x = y + eX then pauliPhase eZ y else 0
 
 noncomputable def cssEncodeIsometry {n mx mz k_idx : Type*}
     [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
@@ -164,17 +140,6 @@ noncomputable def cssEncodeIsometry {n mx mz k_idx : Type*}
     if x - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX then
       ((Real.sqrt (SX.card : ℝ))⁻¹ : ℂ)
     else 0
-
-def cssTannerNet {mx mz : Type*} [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) :
-    TensorNetwork (Fin 4 ⊕ mx) {e : Fin 4 × mx // C.HX e.2 e.1 ≠ 0} (fun _ => 2) where
-  bdry := Sum.inl
-  src e := Sum.inl e.1.1
-  dst e := Sum.inr e.1.2
-  bondDim _ := 2
-  bondDim_pos _ := by norm_num
-  vertex _ _ _ := 1
-  vertex_local _ _ _ _ _ _ _ := rfl
 
 private lemma aux_range_HX_transpose_le_ker_HZ
     {m₁ m₂ n : Type*} [Fintype m₁] [Fintype m₂] [Fintype n]
@@ -1025,18 +990,6 @@ private lemma aux_binRank_hamming7H : binRank hamming7H = 3 := by
     decide
   simpa using aux_binRank_eq_card_of_surj hamming7H (aux_surj_of_unit_cols hamming7H hcols)
 
-private def aux_cssTannerNet {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) :
-    TensorNetwork (Fin 4 ⊕ mx) { p : Fin 4 × mx // C.HX p.2 p.1 ≠ 0 } (fun _ => 2) where
-  bdry := Sum.inl
-  src e := Sum.inl e.1.1
-  dst e := Sum.inr e.1.2
-  bondDim _ := 2
-  bondDim_pos _ := by decide
-  vertex _ _ _ := 1
-  vertex_local _ _ _ _ _ _ _ := rfl
-
 private lemma aux_classicalDim_rep3H : classicalDim rep3H = 1 := by
   rw [aux_classicalDim_eq, aux_binRank_rep3H]
   simp only [Fintype.card_fin]
@@ -1052,17 +1005,6 @@ private lemma aux_classicalDim_hamming7H : classicalDim hamming7H = 4 := by
 private lemma aux_classicalDim_hamming7H_transpose : classicalDim hamming7H.transpose = 0 := by
   rw [aux_classicalDim_eq, aux_binRank_transpose, aux_binRank_hamming7H]
   simp only [Fintype.card_fin]
-
-private lemma aux_tannerNet_bdry_inj {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz] (C : CSSCode (Fin 4) mx mz) :
-    Function.Injective (aux_cssTannerNet C).bdry := by
-  exact Sum.inl_injective
-
-private lemma aux_tannerNet_bondDim {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz] (C : CSSCode (Fin 4) mx mz)
-    (e : { p : Fin 4 × mx // C.HX p.2 p.1 ≠ 0 }) :
-    (aux_cssTannerNet C).bondDim e = 2 := by
-  rfl
 
 private lemma aux_hgp_rep3_logical_dim :
     Fintype.card (Fin 3 × Fin 3 ⊕ Fin 2 × Fin 2) -
@@ -1434,66 +1376,6 @@ private lemma aux_css_algebra_bridge {n mx mz : Type*} [Fintype n] [Fintype mx] 
     binRank C.HX + binRank C.HZ ≤ Fintype.card n :=
   aux_css_basic_algebra C
 
-private lemma aux_tannerNet_rtCutBond_eq {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) (K : Finset (Fin 4 ⊕ mx)) :
-    rtCutBond (aux_cssTannerNet C) K = 2 ^ (tnCutEdges (aux_cssTannerNet C) K).card := by
-  unfold rtCutBond
-  calc ∏ e ∈ tnCutEdges (aux_cssTannerNet C) K, (aux_cssTannerNet C).bondDim e
-      = ∏ _e ∈ tnCutEdges (aux_cssTannerNet C) K, 2 :=
-        Finset.prod_congr rfl (fun e _ => aux_tannerNet_bondDim C e)
-    _ = 2 ^ (tnCutEdges (aux_cssTannerNet C) K).card := Finset.prod_const 2
-
-private lemma aux_log_two_pow_div_log_two (k : ℕ) :
-    Real.log (((2 ^ k : ℕ) : ℝ)) / Real.log 2 = (k : ℝ) := by
-  rw [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow]
-  have hlog : Real.log 2 ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
-  exact mul_div_cancel_right₀ (k : ℝ) hlog
-
-private lemma aux_tannerNet_cut_mem_homologous {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) (A : Finset (Fin 4)) :
-    (A.image Sum.inl ∪
-      (@Finset.filter mx (fun c : mx => ∀ j : Fin 4, C.HX c j ≠ 0 → j ∈ A)
-        (Classical.decPred _) Finset.univ).image Sum.inr)
-      ∈ homologousCuts (aux_cssTannerNet C) A := by
-  intro s
-  change Sum.inl s ∈ A.image Sum.inl ∪
-      (@Finset.filter mx (fun c : mx => ∀ j : Fin 4, C.HX c j ≠ 0 → j ∈ A)
-        (Classical.decPred _) Finset.univ).image Sum.inr ↔ s ∈ A
-  rw [Finset.mem_union, Finset.mem_image, Finset.mem_image]
-  constructor
-  · rintro (⟨a, ha, hEq⟩ | ⟨c, _, hEq⟩)
-    · cases hEq
-      exact ha
-    · exact nomatch hEq
-  · intro hs
-    exact Or.inl ⟨s, hs, rfl⟩
-
-private lemma aux_tannerNet_minCutArea_le {mx mz : Type*} [Fintype mx] [Fintype mz]
-    [DecidableEq mx] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) (A : Finset (Fin 4)) :
-    let C_A : Finset (Fin 4 ⊕ mx) :=
-      A.image Sum.inl ∪
-        (@Finset.filter mx (fun c : mx => ∀ j : Fin 4, C.HX c j ≠ 0 → j ∈ A)
-          (Classical.decPred _) Finset.univ).image Sum.inr
-    rtMinCutArea (aux_cssTannerNet C) A ≤ ((tnCutEdges (aux_cssTannerNet C) C_A).card : ℝ) := by
-  intro C_A
-  unfold rtMinCutArea
-  have hmem : C_A ∈ homologousCuts (aux_cssTannerNet C) A :=
-    aux_tannerNet_cut_mem_homologous C A
-  have hbdd : BddBelow ((fun K => Real.log ↑(rtCutBond (aux_cssTannerNet C) K) / Real.log 2) ''
-      homologousCuts (aux_cssTannerNet C) A) := by
-    refine ⟨0, ?_⟩
-    rintro _ ⟨K, _, rfl⟩
-    dsimp only
-    rw [aux_tannerNet_rtCutBond_eq C K, aux_log_two_pow_div_log_two]
-    exact Nat.cast_nonneg _
-  have hle := csInf_le hbdd ⟨C_A, hmem, rfl⟩
-  dsimp only at hle
-  rw [aux_tannerNet_rtCutBond_eq C C_A, aux_log_two_pow_div_log_two] at hle
-  exact hle
-
 private lemma aux_rep3H_weights : maxRowWeight rep3H ≤ 2 ∧ maxColWeight rep3H ≤ 2 := by
   constructor <;> decide
 
@@ -1538,57 +1420,6 @@ private lemma aux_coset_card {n mx mz : Type*} [Fintype n] [DecidableEq n]
     refine ⟨v + a, ?_, add_sub_cancel_right v a⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_sub_cancel_right]
     exact hv
-
-private lemma aux_cssTannerNet_cut_bridge
-    {mx mz : Type*} [Fintype mx] [Fintype mz] [DecidableEq mx] [DecidableEq mz]
-    (C : CSSCode (Fin 4) mx mz) (A : Finset (Fin 4)) :
-    Function.Injective (aux_cssTannerNet C).bdry ∧
-    ∃ C_A : Finset (Fin 4 ⊕ mx),
-      C_A ∈ homologousCuts (aux_cssTannerNet C) A ∧
-      rtMinCutArea (aux_cssTannerNet C) A ≤ ((tnCutEdges (aux_cssTannerNet C) C_A).card : ℝ) ∧
-      ∀ e ∈ tnCutEdges (aux_cssTannerNet C) C_A,
-        (∃ j ∈ A, C.HX e.1.2 j ≠ 0) ∧ (∃ j ∉ A, C.HX e.1.2 j ≠ 0) := by
-  refine ⟨aux_tannerNet_bdry_inj C, ?_⟩
-  let C_A : Finset (Fin 4 ⊕ mx) :=
-    A.image Sum.inl ∪
-      (@Finset.filter mx (fun c : mx => ∀ j : Fin 4, C.HX c j ≠ 0 → j ∈ A)
-        (Classical.decPred _) Finset.univ).image Sum.inr
-  refine ⟨C_A, aux_tannerNet_cut_mem_homologous C A, aux_tannerNet_minCutArea_le C A, ?_⟩
-  intro e he
-  have hcut :
-      ((aux_cssTannerNet C).src e ∈ C_A ∧ (aux_cssTannerNet C).dst e ∉ C_A) ∨
-      ((aux_cssTannerNet C).src e ∉ C_A ∧ (aux_cssTannerNet C).dst e ∈ C_A) := by
-    simpa only [tnCutEdges, Finset.mem_filter, Finset.mem_univ, true_and] using he
-  have hsrc : (aux_cssTannerNet C).src e = Sum.inl e.1.1 := rfl
-  have hdst : (aux_cssTannerNet C).dst e = Sum.inr e.1.2 := rfl
-  rw [hsrc, hdst] at hcut
-  rcases hcut with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hq : e.1.1 ∈ A := by
-      simp only [C_A, Finset.mem_union, Finset.mem_image, Sum.inl.injEq,
-        reduceCtorEq, and_false, exists_false, or_false] at h1
-      rcases h1 with ⟨j, hj, rfl⟩
-      exact hj
-    have hc : ¬ ∀ j : Fin 4, C.HX e.1.2 j ≠ 0 → j ∈ A := by
-      intro hall
-      apply h2
-      simp only [C_A, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
-        true_and]
-      right
-      exact ⟨e.1.2, hall, rfl⟩
-    push Not at hc
-    rcases hc with ⟨j, hjne, hjnot⟩
-    exact ⟨⟨e.1.1, hq, e.2⟩, ⟨j, hjnot, hjne⟩⟩
-  · exfalso
-    have hall : ∀ j : Fin 4, C.HX e.1.2 j ≠ 0 → j ∈ A := by
-      simp only [C_A, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
-        true_and, reduceCtorEq, and_false, exists_false, false_or, Sum.inr.injEq] at h2
-      rcases h2 with ⟨c, hc, rfl⟩
-      exact hc
-    have hq : e.1.1 ∈ A := hall e.1.1 e.2
-    apply h1
-    simp only [C_A, Finset.mem_union, Finset.mem_image]
-    left
-    exact ⟨e.1.1, hq, rfl⟩
 
 private lemma aux_css_algebra_summary {n mx mz : Type*} [Fintype n] [Fintype mx] [Fintype mz]
     [DecidableEq n] [DecidableEq mx] [DecidableEq mz]
@@ -1852,51 +1683,523 @@ theorem css_erasure_recovery_and_cleaning_lemma :
   have hcard : hammingWeight (e₁ - e₂) ≤ E.card := Finset.card_le_card hsub
   omega
 
-theorem css_stage4_isometry_and_stage1_tanner_bridge :
-    (∀ {n mx mz k_idx : Type}
-        [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-        [Fintype k_idx] [DecidableEq k_idx]
-        (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
-        (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
-        IsIsometry (cssEncodeIsometry C L) ∧
-        ∀ ρ : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ,
-          IsDensityMatrix ρ →
-          IsDensityMatrix
-            (cssEncodeIsometry C L * ρ * (cssEncodeIsometry C L).conjTranspose)) ∧
-    (∀ {mx mz : Type} [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
-        (C : CSSCode (Fin 4) mx mz) (A : Finset (Fin 4)),
-        Function.Injective (cssTannerNet C).bdry ∧
-        ∃ C_A : Finset (Fin 4 ⊕ mx),
-          C_A ∈ homologousCuts (cssTannerNet C) A ∧
-          rtMinCutArea (cssTannerNet C) A ≤ ((tnCutEdges (cssTannerNet C) C_A).card : ℝ) ∧
-          ∀ e ∈ tnCutEdges (cssTannerNet C) C_A, e.1.2 ∈ boundaryXChecks C A) := by
+private lemma aux_zmod2_add_self {n : Type*} (x : n → ZMod 2) : x + x = 0 := by
+  funext i
+  change x i + x i = 0
+  generalize x i = a
+  fin_cases a <;> decide
+
+private lemma aux_zmod2_eq_add_iff {n : Type*} (x y e : n → ZMod 2) :
+    x = y + e ↔ y = x + e := by
+  constructor <;> intro h <;> subst h <;>
+    rw [add_assoc, aux_zmod2_add_self, add_zero]
+
+private lemma aux_pauliPhase_zero_left {n : Type*} [Fintype n] (x : n → ZMod 2) :
+    pauliPhase 0 x = 1 := by
+  simp [pauliPhase]
+
+private lemma aux_zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
+  fin_cases a
+  · left; rfl
+  · right; rfl
+
+private lemma aux_pauliPhase_add_right {n : Type*} [Fintype n] (z x y : n → ZMod 2) :
+    pauliPhase z (x + y) = pauliPhase z x * pauliPhase z y := by
+  unfold pauliPhase
+  rw [dotProduct_add]
+  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+  rcases aux_zmod2_cases (dotProduct z x) with h1 | h1 <;>
+  rcases aux_zmod2_cases (dotProduct z y) with h2 | h2 <;>
+  simp [h1, h2, h11]
+
+private lemma aux_pauliPhase_add_left {n : Type*} [Fintype n] (z₁ z₂ x : n → ZMod 2) :
+    pauliPhase (z₁ + z₂) x = pauliPhase z₁ x * pauliPhase z₂ x := by
+  unfold pauliPhase
+  rw [add_dotProduct]
+  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+  rcases aux_zmod2_cases (dotProduct z₁ x) with h1 | h1 <;>
+  rcases aux_zmod2_cases (dotProduct z₂ x) with h2 | h2 <;>
+  simp [h1, h2, h11]
+
+private lemma aux_pauliPhase_star {n : Type*} [Fintype n] (z x : n → ZMod 2) :
+    star (pauliPhase z x) = pauliPhase z x := by
+  unfold pauliPhase
+  split_ifs <;> simp
+
+private lemma aux_dotProduct_eq_zero_of_rowSpace_ker {m n : Type*} [Fintype m] [Fintype n]
+    (H : Matrix m n (ZMod 2)) {z y : n → ZMod 2}
+    (hz : z ∈ binRowSpace H) (hy : y ∈ binKer H) :
+    dotProduct z y = 0 := by
+  rcases hz with ⟨w, rfl⟩
+  have hhy : H.mulVec y = 0 := hy
+  change dotProduct (H.transpose.mulVec w) y = 0
+  calc dotProduct (H.transpose.mulVec w) y
+      = dotProduct y (H.transpose.mulVec w) := dotProduct_comm _ _
+    _ = dotProduct (Matrix.vecMul y H.transpose) w := Matrix.dotProduct_mulVec _ _ _
+    _ = dotProduct (H.mulVec y) w := by rw [Matrix.vecMul_transpose]
+    _ = 0 := by rw [hhy, zero_dotProduct]
+
+private lemma aux_pauliOp_mul_apply {n α : Type*} [Fintype n] [DecidableEq n]
+    (eX eZ : n → ZMod 2) (M : Matrix (n → ZMod 2) α ℂ) (x : n → ZMod 2) (a : α) :
+    (pauliOp eX eZ * M) x a = pauliPhase eZ (x + eX) * M (x + eX) a := by
+  rw [Matrix.mul_apply]
+  have hsum :
+      (∑ y : n → ZMod 2, pauliOp eX eZ x y * M y a) =
+      ∑ y : n → ZMod 2, if y = x + eX then pauliPhase eZ y * M y a else 0 := by
+    refine Finset.sum_congr rfl fun y _ => ?_
+    simp only [pauliOp, Matrix.of_apply, aux_zmod2_eq_add_iff x y eX]
+    split_ifs <;> simp
+  rw [hsum, Finset.sum_ite_eq']
+  simp
+
+private lemma aux_pauliOp_conjTranspose_mul {n : Type*} [Fintype n] [DecidableEq n]
+    (eX₁ eZ₁ eX₂ eZ₂ : n → ZMod 2) :
+    (pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂ =
+      pauliPhase eZ₁ (eX₁ + eX₂) • pauliOp (eX₁ + eX₂) (eZ₁ + eZ₂) := by
+  ext x y
+  rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
+  have hsum :
+      (∑ w : n → ZMod 2, (pauliOp eX₁ eZ₁).conjTranspose x w * pauliOp eX₂ eZ₂ w y) =
+      ∑ w : n → ZMod 2,
+        if w = x + eX₁ then
+          if w = y + eX₂ then pauliPhase eZ₁ x * pauliPhase eZ₂ y else 0
+        else 0 := by
+    refine Finset.sum_congr rfl fun w _ => ?_
+    simp only [Matrix.conjTranspose_apply, pauliOp, Matrix.of_apply]
+    by_cases h1 : w = x + eX₁
+    · subst h1
+      by_cases h2 : x + eX₁ = y + eX₂
+      · simp only [h2, ite_true, aux_pauliPhase_star]
+      · simp only [h2, ite_true, ite_false, mul_zero]
+    · simp only [h1, ite_false, star_zero, zero_mul]
+  rw [hsum, Finset.sum_ite_eq']
+  simp only [Finset.mem_univ, ite_true, pauliOp, Matrix.of_apply]
+  have hiff : x + eX₁ = y + eX₂ ↔ x = y + (eX₁ + eX₂) := by
+    constructor <;> intro h
+    · calc x = (x + eX₁) + eX₁ := by rw [add_assoc, aux_zmod2_add_self, add_zero]
+        _ = (y + eX₂) + eX₁ := by rw [h]
+        _ = y + (eX₁ + eX₂) := by rw [add_assoc, add_comm eX₂ eX₁]
+    · subst h
+      rw [add_assoc, add_comm eX₁ eX₂, add_assoc, aux_zmod2_add_self, add_zero]
+  by_cases h : x + eX₁ = y + eX₂
+  · have hx : x = y + (eX₁ + eX₂) := hiff.mp h
+    simp only [h, ite_true]
+    simp only [hx, ite_true]
+    rw [aux_pauliPhase_add_right, aux_pauliPhase_add_left]
+    ring
+  · have hx : x ≠ y + (eX₁ + eX₂) := fun h' => h (hiff.mpr h')
+    simp only [h, hx, ite_false, mul_zero]
+
+private lemma aux_hammingWeight_add_le {n : Type*} [Fintype n] [DecidableEq n]
+    (u v : n → ZMod 2) :
+    hammingWeight (u + v) ≤ hammingWeight u + hammingWeight v := by
+  unfold hammingWeight
+  calc (Finset.univ.filter (fun i => (u + v) i ≠ 0)).card
+      ≤ (Finset.univ.filter (fun i => u i ≠ 0) ∪
+          Finset.univ.filter (fun i => v i ≠ 0)).card := by
+        refine Finset.card_le_card fun i hi => ?_
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Pi.add_apply] at hi
+        simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+        by_contra h
+        push Not at h
+        exact hi (by simp [h.1, h.2])
+    _ ≤ (Finset.univ.filter (fun i => u i ≠ 0)).card +
+        (Finset.univ.filter (fun i => v i ≠ 0)).card := Finset.card_union_le _ _
+
+private lemma aux_cssEncodeIsometry_eq_aux {n mx mz k_idx : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    [Fintype k_idx] [DecidableEq k_idx]
+    (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)) :
+    cssEncodeIsometry C L = aux_cssEncodeIsometry C L := by
+  ext x ℓ
+  simp only [cssEncodeIsometry, aux_cssEncodeIsometry, Matrix.of_apply]
+  split_ifs
+  · exact (Complex.ofReal_inv _).symm
+  · rfl
+
+private lemma aux_sum_smul_mem_binKer {n mx mz k_idx : Type*}
+    [Fintype n] [Fintype mx] [Fintype mz] [Fintype k_idx]
+    (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2))
+    (hL_ker : ∀ i : k_idx, L i ∈ binKer C.HZ) (ℓ : k_idx → ZMod 2) :
+    (∑ i : k_idx, ℓ i • L i) ∈ binKer C.HZ :=
+  Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hL_ker i)
+
+private lemma aux_pauliOp_X_stab {n mx mz k_idx : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    [Fintype k_idx] [DecidableEq k_idx]
+    (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2))
+    {x : n → ZMod 2} (hx : x ∈ binRowSpace C.HX) :
+    pauliOp x 0 * cssEncodeIsometry C L = cssEncodeIsometry C L := by
+  ext y ℓ
+  rw [aux_pauliOp_mul_apply, aux_pauliPhase_zero_left, one_mul]
+  simp only [cssEncodeIsometry, Matrix.of_apply]
+  have hiff : (y + x) - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX ↔
+      y - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX := by
+    have hrew : (y + x) - (∑ i : k_idx, ℓ i • L i) = (y - (∑ i : k_idx, ℓ i • L i)) + x := by
+      abel
+    rw [hrew]
+    constructor
+    · intro h
+      have hsub := Submodule.sub_mem _ h hx
+      have heq : y - (∑ i : k_idx, ℓ i • L i) = (y - (∑ i : k_idx, ℓ i • L i)) + x - x := by abel
+      rw [heq]
+      exact hsub
+    · intro h
+      exact Submodule.add_mem _ h hx
+  by_cases h : y - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX
+  · simp [h, hiff.mpr h]
+  · simp [h, mt hiff.mp h]
+
+private lemma aux_pauliOp_Z_stab {n mx mz k_idx : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    [Fintype k_idx] [DecidableEq k_idx]
+    (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2))
+    (hL_ker : ∀ i : k_idx, L i ∈ binKer C.HZ)
+    {z : n → ZMod 2} (hz : z ∈ binRowSpace C.HZ) :
+    pauliOp 0 z * cssEncodeIsometry C L = cssEncodeIsometry C L := by
+  ext y ℓ
+  rw [aux_pauliOp_mul_apply, add_zero]
+  simp only [cssEncodeIsometry, Matrix.of_apply]
+  by_cases h : y - (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX
+  · simp only [h, ite_true]
+    have hrow_le_ker : binRowSpace C.HX ≤ binKer C.HZ := (aux_css_algebra_summary C).1
+    have hy_ker : y ∈ binKer C.HZ := by
+      have h1 : y - (∑ i : k_idx, ℓ i • L i) ∈ binKer C.HZ := hrow_le_ker h
+      have h2 : (∑ i : k_idx, ℓ i • L i) ∈ binKer C.HZ := aux_sum_smul_mem_binKer C L hL_ker ℓ
+      have h3 := Submodule.add_mem _ h1 h2
+      simpa using h3
+    have hdot : dotProduct z y = 0 := aux_dotProduct_eq_zero_of_rowSpace_ker C.HZ hz hy_ker
+    simp [pauliPhase, hdot]
+  · simp [h]
+
+private lemma aux_char_sum_eq_zero {n mx mz : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    (C : CSSCode n mx mz) (eZ : n → ZMod 2) (heZ : eZ ∉ binKer C.HX) :
+    let SX : Finset (n → ZMod 2) :=
+      @Finset.filter (n → ZMod 2) (fun v => v ∈ binRowSpace C.HX)
+        (Classical.decPred _) Finset.univ
+    ∑ u ∈ SX, pauliPhase eZ u = 0 := by
+  intro SX
+  have hne : C.HX.mulVec eZ ≠ 0 := heZ
+  have hex : ∃ i : mx, C.HX.mulVec eZ i ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    exact hne (funext hall)
+  rcases hex with ⟨i, hi⟩
+  let u₀ : n → ZMod 2 := fun j => C.HX i j
+  have hu₀_mem : u₀ ∈ binRowSpace C.HX := by
+    refine ⟨Pi.single i 1, ?_⟩
+    funext j
+    simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply, u₀]
+    rw [Finset.sum_eq_single i]
+    · simp
+    · intro k _ hk
+      simp [Pi.single_eq_of_ne hk]
+    · intro hnot
+      exact (hnot (Finset.mem_univ i)).elim
+  have hdot_ne : dotProduct eZ u₀ ≠ 0 := by
+    have hcomm : dotProduct eZ u₀ = C.HX.mulVec eZ i := by
+      simp only [Matrix.mulVec, dotProduct, u₀]
+      exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+    rw [hcomm]
+    exact hi
+  have hphase_neg : pauliPhase eZ u₀ = -1 := by
+    simp [pauliPhase, hdot_ne]
+  have hbij :
+      (∑ u ∈ SX, pauliPhase eZ u) = ∑ u ∈ SX, pauliPhase eZ (u + u₀) := by
+    symm
+    refine Finset.sum_bij (fun u _ => u + u₀) ?_ ?_ ?_ ?_
+    · intro u hu
+      simp only [SX, Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
+      exact Submodule.add_mem _ hu hu₀_mem
+    · intro u₁ _ u₂ _ h
+      exact add_right_cancel h
+    · intro v hv
+      simp only [SX, Finset.mem_filter, Finset.mem_univ, true_and] at hv
+      refine ⟨v + u₀, ?_, ?_⟩
+      · simp only [SX, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact Submodule.add_mem _ hv hu₀_mem
+      · rw [add_assoc, aux_zmod2_add_self, add_zero]
+    · intro u _
+      rfl
+  have hneg : (∑ u ∈ SX, pauliPhase eZ u) = -(∑ u ∈ SX, pauliPhase eZ u) := by
+    calc (∑ u ∈ SX, pauliPhase eZ u)
+        = ∑ u ∈ SX, pauliPhase eZ (u + u₀) := hbij
+      _ = ∑ u ∈ SX, pauliPhase eZ u * pauliPhase eZ u₀ :=
+          Finset.sum_congr rfl fun u _ => aux_pauliPhase_add_right eZ u u₀
+      _ = ∑ u ∈ SX, -(pauliPhase eZ u) :=
+          Finset.sum_congr rfl fun u _ => by rw [hphase_neg]; ring
+      _ = -(∑ u ∈ SX, pauliPhase eZ u) := Finset.sum_neg_distrib (f := fun u => pauliPhase eZ u)
+  have h2 : (2 : ℂ) * (∑ u ∈ SX, pauliPhase eZ u) = 0 := by
+    linear_combination hneg
+  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+
+private lemma aux_kl_single {n mx mz k_idx : Type*}
+    [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+    [Fintype k_idx] [DecidableEq k_idx]
+    (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2))
+    (hL_ker : ∀ i : k_idx, L i ∈ binKer C.HZ)
+    (hL_indep : ∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0)
+    (dX dZ : ℕ) (hdX : HasZDistanceAtLeast C dX) (hdZ : HasXDistanceAtLeast C dZ)
+    (eX eZ : n → ZMod 2) (heX : hammingWeight eX < dX) (heZ : hammingWeight eZ < dZ) :
+    open Classical in
+    let V := cssEncodeIsometry C L
+    let c : ℂ := if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then 1 else 0
+    V.conjTranspose * pauliOp eX eZ * V =
+      c • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) := by
+  classical
+  intro V c
+  let SX : Finset (n → ZMod 2) := Finset.univ.filter (fun v => v ∈ binRowSpace C.HX)
+  have hrow_le_ker : binRowSpace C.HX ≤ binKer C.HZ := (aux_css_algebra_summary C).1
+  ext ℓ₁ ℓ₂
+  rw [Matrix.mul_assoc, Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  have hterm :
+      (∑ x : n → ZMod 2, V.conjTranspose ℓ₁ x * (pauliOp eX eZ * V) x ℓ₂) =
+      ∑ x : n → ZMod 2,
+        star (V x ℓ₁) * (pauliPhase eZ (x + eX) * V (x + eX) ℓ₂) := by
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Matrix.conjTranspose_apply, aux_pauliOp_mul_apply]
+  rw [hterm]
+  let r₁ : n → ZMod 2 := ∑ i : k_idx, ℓ₁ i • L i
+  let r₂ : n → ZMod 2 := ∑ i : k_idx, ℓ₂ i • L i
+  by_cases hcase : eX ∈ binRowSpace C.HX ∧ ℓ₁ = ℓ₂
+  · rcases hcase with ⟨heX_mem, rfl⟩
+    simp only [ite_true, mul_one]
+    let amp : ℂ := ((Real.sqrt (SX.card : ℝ))⁻¹ : ℂ)
+    have hsum_coset :
+        (∑ x : n → ZMod 2, star (V x ℓ₁) * (pauliPhase eZ (x + eX) * V (x + eX) ℓ₁)) =
+        (star amp * amp) * ∑ x ∈ Finset.univ.filter (fun x : n → ZMod 2 => x - r₁ ∈ binRowSpace C.HX),
+          pauliPhase eZ (x + eX) := by
+      rw [Finset.mul_sum]
+      have h1 :
+          (∑ x : n → ZMod 2, star (V x ℓ₁) * (pauliPhase eZ (x + eX) * V (x + eX) ℓ₁)) =
+          ∑ x : n → ZMod 2,
+            if x - r₁ ∈ binRowSpace C.HX then (star amp * amp) * pauliPhase eZ (x + eX) else 0 := by
+        refine Finset.sum_congr rfl fun x _ => ?_
+        have hiff : (x + eX) - r₁ ∈ binRowSpace C.HX ↔ x - r₁ ∈ binRowSpace C.HX := by
+          have hrew : (x + eX) - r₁ = (x - r₁) + eX := by abel
+          rw [hrew]
+          constructor
+          · intro h
+            have hsub := Submodule.sub_mem _ h heX_mem
+            have heq : x - r₁ = (x - r₁) + eX - eX := by abel
+            rw [heq]
+            exact hsub
+          · intro h; exact Submodule.add_mem _ h heX_mem
+        simp only [V, cssEncodeIsometry, Matrix.of_apply, r₁, amp, SX]
+        by_cases hx : x - ∑ i : k_idx, ℓ₁ i • L i ∈ binRowSpace C.HX
+        · have hx' : (x + eX) - ∑ i : k_idx, ℓ₁ i • L i ∈ binRowSpace C.HX := hiff.mpr hx
+          simp only [hx, hx', ite_true]
+          ring
+        · have hx' : (x + eX) - ∑ i : k_idx, ℓ₁ i • L i ∉ binRowSpace C.HX := mt hiff.mp hx
+          simp only [hx, hx', ite_false, star_zero, zero_mul]
+      rw [h1, Finset.sum_ite, Finset.sum_const_zero, add_zero]
+    rw [hsum_coset]
+    have hshift :
+        (∑ x ∈ Finset.univ.filter (fun x : n → ZMod 2 => x - r₁ ∈ binRowSpace C.HX),
+          pauliPhase eZ (x + eX)) =
+        pauliPhase eZ (r₁ + eX) * ∑ u ∈ SX, pauliPhase eZ u := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_bij (fun x _ => x - r₁) ?_ ?_ ?_ ?_
+      · intro x hx
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, SX] at hx ⊢
+        exact hx
+      · intro x₁ _ x₂ _ h
+        exact sub_left_inj.mp h
+      · intro u hu
+        simp only [SX, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+        refine ⟨u + r₁, ?_, add_sub_cancel_right u r₁⟩
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, add_sub_cancel_right]
+        exact hu
+      · intro x _
+        have hx_eq : x + eX = (r₁ + eX) + (x - r₁) := by abel
+        rw [hx_eq, aux_pauliPhase_add_right]
+    rw [hshift]
+    by_cases heZ_mem : eZ ∈ binRowSpace C.HZ
+    · simp only [c, heX_mem, heZ_mem, and_self, ite_true]
+      have hr₁_ker : r₁ ∈ binKer C.HZ := aux_sum_smul_mem_binKer C L hL_ker ℓ₁
+      have heX_ker : eX ∈ binKer C.HZ := hrow_le_ker heX_mem
+      have hphase1 : pauliPhase eZ (r₁ + eX) = 1 := by
+        have hdot := aux_dotProduct_eq_zero_of_rowSpace_ker C.HZ heZ_mem
+          (Submodule.add_mem _ hr₁_ker heX_ker)
+        simp [pauliPhase, hdot]
+      have hsum_ones : (∑ u ∈ SX, pauliPhase eZ u) = (SX.card : ℂ) := by
+        calc (∑ u ∈ SX, pauliPhase eZ u)
+            = ∑ _u ∈ SX, (1 : ℂ) := by
+              refine Finset.sum_congr rfl fun u hu => ?_
+              simp only [SX, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+              have hdot := aux_dotProduct_eq_zero_of_rowSpace_ker C.HZ heZ_mem (hrow_le_ker hu)
+              simp [pauliPhase, hdot]
+          _ = (SX.card : ℂ) := by simp
+      rw [hphase1, one_mul, hsum_ones]
+      have hpos : 0 < SX.card :=
+        Finset.card_pos.mpr ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, Submodule.zero_mem _⟩⟩
+      have hnorm : (SX.card : ℂ) * (star amp * amp) = 1 := by
+        have hamp : amp = (((Real.sqrt (SX.card : ℝ))⁻¹ : ℝ) : ℂ) := (Complex.ofReal_inv _).symm
+        rw [hamp]
+        exact aux_nat_mul_inv_sqrt_sq SX.card hpos
+      calc (star amp * amp) * (SX.card : ℂ) = (SX.card : ℂ) * (star amp * amp) := mul_comm _ _
+        _ = 1 := hnorm
+    · simp only [c, heZ_mem, and_false, ite_false]
+      have heZ_not_ker : eZ ∉ binKer C.HX := by
+        intro hker
+        have hle := hdZ eZ hker heZ_mem
+        omega
+      have hzero : (∑ u ∈ SX, pauliPhase eZ u) = 0 := by
+        simpa [SX] using aux_char_sum_eq_zero C eZ heZ_not_ker
+      rw [hzero, mul_zero, mul_zero]
+  · have hrhs : c * (if ℓ₁ = ℓ₂ then 1 else 0) = 0 := by
+      by_cases h12 : ℓ₁ = ℓ₂
+      · have heX_not : eX ∉ binRowSpace C.HX := fun h => hcase ⟨h, h12⟩
+        simp [c, heX_not]
+      · simp [h12]
+    rw [hrhs]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    simp only [V, cssEncodeIsometry, Matrix.of_apply]
+    by_cases h1 : x - r₁ ∈ binRowSpace C.HX
+    · by_cases h2 : (x + eX) - r₂ ∈ binRowSpace C.HX
+      · exfalso
+        have hdiff : eX + (r₁ - r₂) ∈ binRowSpace C.HX := by
+          have hsub := Submodule.sub_mem _ h2 h1
+          have hrew : ((x + eX) - r₂) - (x - r₁) = eX + (r₁ - r₂) := by abel
+          rw [← hrew]
+          exact hsub
+        have heX_ker : eX ∈ binKer C.HZ := by
+          have hd_ker : eX + (r₁ - r₂) ∈ binKer C.HZ := hrow_le_ker hdiff
+          have hr1_ker : r₁ ∈ binKer C.HZ := aux_sum_smul_mem_binKer C L hL_ker ℓ₁
+          have hr2_ker : r₂ ∈ binKer C.HZ := aux_sum_smul_mem_binKer C L hL_ker ℓ₂
+          have hsub_ker : r₁ - r₂ ∈ binKer C.HZ := Submodule.sub_mem _ hr1_ker hr2_ker
+          have hres := Submodule.sub_mem _ hd_ker hsub_ker
+          have heq : eX = eX + (r₁ - r₂) - (r₁ - r₂) := by abel
+          rw [heq]
+          exact hres
+        have heX_mem : eX ∈ binRowSpace C.HX := by
+          by_contra hnot
+          have hle := hdX eX heX_ker hnot
+          omega
+        have hr_diff : r₁ - r₂ ∈ binRowSpace C.HX := by
+          have hres := Submodule.sub_mem _ hdiff heX_mem
+          have heq : r₁ - r₂ = eX + (r₁ - r₂) - eX := by abel
+          rw [heq]
+          exact hres
+        have hlin : r₁ - r₂ = ∑ i : k_idx, (ℓ₁ - ℓ₂) i • L i := by
+          funext j
+          simp only [r₁, r₂, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+          calc (∑ i : k_idx, ℓ₁ i * L i j) - (∑ i : k_idx, ℓ₂ i * L i j)
+              = ∑ i : k_idx, (ℓ₁ i * L i j - ℓ₂ i * L i j) :=
+                (Finset.sum_sub_distrib (fun i => ℓ₁ i * L i j) (fun i => ℓ₂ i * L i j)).symm
+            _ = ∑ i : k_idx, (ℓ₁ i - ℓ₂ i) * L i j := by
+                refine Finset.sum_congr rfl fun i _ => ?_
+                ring
+        rw [hlin] at hr_diff
+        have h12 : ℓ₁ = ℓ₂ := sub_eq_zero.mp (hL_indep (ℓ₁ - ℓ₂) hr_diff)
+        exact hcase ⟨heX_mem, h12⟩
+      · simp only [r₂] at h2
+        simp [h2]
+    · simp only [r₁] at h1
+      simp [h1]
+
+theorem css_codespace_encoding_and_stabilizer_invariance :
+    ∀ {n mx mz k_idx : Type}
+      [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+      [Fintype k_idx] [DecidableEq k_idx]
+      (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
+      (∀ i : k_idx, L i ∈ binKer C.HZ) →
+      (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
+      let V := cssEncodeIsometry C L
+      IsIsometry V ∧
+      (∀ ρ : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ,
+        IsDensityMatrix ρ → IsDensityMatrix (V * ρ * V.conjTranspose)) ∧
+      (∀ x ∈ binRowSpace C.HX, pauliOp x 0 * V = V) ∧
+      (∀ z ∈ binRowSpace C.HZ, pauliOp 0 z * V = V) := by
+  intro n mx mz k_idx _ _ _ _ _ _ _ _ C L hL_ker hL_indep
+  have hIso : IsIsometry (cssEncodeIsometry C L) := by
+    rw [aux_cssEncodeIsometry_eq_aux]
+    exact aux_cssEncodeIsometry_isIsometry C L hL_indep
+  refine ⟨hIso,
+    fun ρ hρ => aux_isDensityMatrix_conj_isometry (cssEncodeIsometry C L) ρ hIso hρ,
+    fun x hx => aux_pauliOp_X_stab C L hx,
+    fun z hz => aux_pauliOp_Z_stab C L hL_ker hz⟩
+
+theorem css_distance_implies_knill_laflamme :
+    ∀ {n mx mz k_idx : Type}
+      [Fintype n] [DecidableEq n] [Fintype mx] [DecidableEq mx] [Fintype mz] [DecidableEq mz]
+      [Fintype k_idx] [DecidableEq k_idx]
+      (C : CSSCode n mx mz) (L : k_idx → (n → ZMod 2)),
+      (∀ i : k_idx, L i ∈ binKer C.HZ) →
+      (∀ ℓ : k_idx → ZMod 2, (∑ i : k_idx, ℓ i • L i) ∈ binRowSpace C.HX → ℓ = 0) →
+      ∀ (dX dZ : ℕ),
+        HasZDistanceAtLeast C dX →
+        HasXDistanceAtLeast C dZ →
+        let V := cssEncodeIsometry C L
+        let Pcode := V * V.conjTranspose
+        (∀ eX eZ : n → ZMod 2,
+          hammingWeight eX < dX → hammingWeight eZ < dZ →
+          (open Classical in
+            let c : ℂ := if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then 1 else 0
+            V.conjTranspose * pauliOp eX eZ * V =
+              c • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) ∧
+            Pcode * pauliOp eX eZ * Pcode = c • Pcode)) ∧
+        (∀ eX₁ eZ₁ eX₂ eZ₂ : n → ZMod 2,
+          hammingWeight eX₁ + hammingWeight eX₂ < dX →
+          hammingWeight eZ₁ + hammingWeight eZ₂ < dZ →
+          (open Classical in
+            let c : ℂ :=
+              if eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ then
+                pauliPhase eZ₁ (eX₁ + eX₂)
+              else 0
+            V.conjTranspose * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * V =
+              c • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) ∧
+            Pcode * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * Pcode =
+              c • Pcode)) := by
+  classical
+  intro n mx mz k_idx _ _ _ _ _ _ _ _ C L hL_ker hL_indep dX dZ hdX hdZ
+  dsimp only
+  let V := cssEncodeIsometry C L
+  let Pcode := V * V.conjTranspose
   refine ⟨?_, ?_⟩
-  · intro n mx mz k_idx _ _ _ _ _ _ _ _ C L hL
-    have heq : cssEncodeIsometry C L = aux_cssEncodeIsometry C L := by
-      ext x ℓ
-      simp only [cssEncodeIsometry, aux_cssEncodeIsometry, Matrix.of_apply]
-      split_ifs
-      · exact (Complex.ofReal_inv _).symm
-      · rfl
-    rw [heq]
-    have hIso : IsIsometry (aux_cssEncodeIsometry C L) :=
-      aux_cssEncodeIsometry_isIsometry C L hL
-    exact ⟨hIso, fun ρ hρ => aux_isDensityMatrix_conj_isometry (aux_cssEncodeIsometry C L) ρ hIso hρ⟩
-  · intro mx mz _ _ _ _ C A
-    rcases aux_cssTannerNet_cut_bridge C A with ⟨hinj, C_A, hhom, harea, hbdry⟩
-    have hbdry_eq : (cssTannerNet C).bdry = (aux_cssTannerNet C).bdry := rfl
-    have hcut_eq : ∀ K, tnCutEdges (cssTannerNet C) K = tnCutEdges (aux_cssTannerNet C) K := fun _ => rfl
-    have hbond_eq : ∀ K, rtCutBond (cssTannerNet C) K = rtCutBond (aux_cssTannerNet C) K := fun _ => rfl
-    have hhom_eq : homologousCuts (cssTannerNet C) A = homologousCuts (aux_cssTannerNet C) A := rfl
-    have harea_eq : rtMinCutArea (cssTannerNet C) A = rtMinCutArea (aux_cssTannerNet C) A := by
-      unfold rtMinCutArea
-      simp only [hbond_eq, hhom_eq]
-    rw [hbdry_eq, hhom_eq, harea_eq]
-    refine ⟨hinj, C_A, hhom, ?_, fun e he => ?_⟩
-    · rw [hcut_eq]; exact harea
-    · rw [hcut_eq] at he
-      simp only [boundaryXChecks, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hbdry e he
+  · intro eX eZ heX heZ
+    have hV : V.conjTranspose * pauliOp eX eZ * V =
+        (if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then (1 : ℂ) else 0) •
+          (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) :=
+      aux_kl_single C L hL_ker hL_indep dX dZ hdX hdZ eX eZ heX heZ
+    refine ⟨hV, ?_⟩
+    calc Pcode * pauliOp eX eZ * Pcode
+        = V * (V.conjTranspose * pauliOp eX eZ * V) * V.conjTranspose := by
+          simp only [Pcode, Matrix.mul_assoc]
+      _ = V * ((if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then (1 : ℂ) else 0) •
+            (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ)) * V.conjTranspose := by rw [hV]
+      _ = (if eX ∈ binRowSpace C.HX ∧ eZ ∈ binRowSpace C.HZ then (1 : ℂ) else 0) • Pcode := by
+          simp only [Pcode, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
+  · intro eX₁ eZ₁ eX₂ eZ₂ heX heZ
+    have heX' : hammingWeight (eX₁ + eX₂) < dX :=
+      lt_of_le_of_lt (aux_hammingWeight_add_le eX₁ eX₂) heX
+    have heZ' : hammingWeight (eZ₁ + eZ₂) < dZ :=
+      lt_of_le_of_lt (aux_hammingWeight_add_le eZ₁ eZ₂) heZ
+    have hsingle := aux_kl_single C L hL_ker hL_indep dX dZ hdX hdZ
+      (eX₁ + eX₂) (eZ₁ + eZ₂) heX' heZ'
+    have hprod := aux_pauliOp_conjTranspose_mul eX₁ eZ₁ eX₂ eZ₂
+    have hV :
+        V.conjTranspose * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * V =
+          (if eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ then
+            pauliPhase eZ₁ (eX₁ + eX₂)
+          else 0) • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ) := by
+      rw [hprod, Matrix.mul_smul, Matrix.smul_mul, hsingle, smul_smul]
+      congr 1
+      split_ifs <;> simp
+    refine ⟨hV, ?_⟩
+    calc Pcode * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * Pcode
+        = V * (V.conjTranspose * ((pauliOp eX₁ eZ₁).conjTranspose * pauliOp eX₂ eZ₂) * V) *
+            V.conjTranspose := by
+          simp only [Pcode, Matrix.mul_assoc]
+      _ = V * ((if eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ then
+              pauliPhase eZ₁ (eX₁ + eX₂)
+            else 0) • (1 : Matrix (k_idx → ZMod 2) (k_idx → ZMod 2) ℂ)) * V.conjTranspose := by
+          rw [hV]
+      _ = (if eX₁ + eX₂ ∈ binRowSpace C.HX ∧ eZ₁ + eZ₂ ∈ binRowSpace C.HZ then
+            pauliPhase eZ₁ (eX₁ + eX₂)
+          else 0) • Pcode := by
+          simp only [Pcode, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
 
 
 end QTEQLDPC
